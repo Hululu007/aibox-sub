@@ -10,7 +10,7 @@
 */
 
 /*
- 轻之国度 (lightnovel.fun) 小说源 v1.1.0
+ 轻之国度 (lightnovel.fun) 小说源 v1.2.0
 
  站点架构取证：
    - 官方 App（魔王轻文学社区 0.5.17）内置 API 基址 https://api.lightnovel.fun
@@ -33,7 +33,7 @@
 var rule = {
   类型: '小说',
   title: '轻之国度',
-  version: '1.1.0',
+  version: '1.2.0',
   // host 必须是真正承载接口的域名：drpy 会用 urljoin(host, homeUrl/searchUrl/detailUrl)
   // 预拼这些地址，若写成 www 而请求走 api 就会拼出错误路径。
   // 抓包实测：所有接口都走网页转发前缀 /api/pc-proxy/，域名是 www。
@@ -289,9 +289,6 @@ var rule = {
         var raw = this.vid || this.orId || (Array.isArray(ids) ? ids[0] : ids) || this.input || '';
         var bookId = String(raw).replace(/^book_/, '');
 
-        // 站点单本书可达十余卷、上千章，逐卷请求会超出 App 的 15 秒上限。
-        // 这里只取首个卷的一页（50 章）作为目录，保证详情能在时限内返回；
-        // 章节目录可后续按需扩展。
         var detailRes = await rule._post('/api/new-content-read/get-book-detail',
             { book_id: bookId, with_volumes: 0 });
         var d = rule._data(detailRes) || {};
@@ -299,26 +296,29 @@ var rule = {
         var urls = [];
         try {
             var vols = await rule._post('/api/new-content-read/get-book-volumes',
-                { book_id: bookId, page: 1, pageSize: 1, page_size: 1 });
+                { book_id: bookId, page: 1, pageSize: 50, page_size: 50 });
             var volList = rule._list(vols);
-            var vol = volList[0];
-            if (vol && (vol.volume_id || vol.id)) {
-                var vid = vol.volume_id || vol.id;
-                var cres = await rule._post('/api/new-content-read/get-volume-chapters',
-                    { book_id: bookId, volume_id: vid, page: 1, pageSize: 50, page_size: 50 });
+
+            // 串行请求（drpy 沙箱不支持 Promise.all），每卷一页 50 章。
+            // 最多取前 10 卷，兼顾完整度与 15 秒超时限制。
+            var picked = volList.slice(0, 10);
+            for (var vi = 0; vi < picked.length; vi++) {
+                var vol = picked[vi];
+                var vid = vol && (vol.volume_id || vol.id);
+                if (!vid) continue;
+                var cres = await rule._post('/api/new-content-read/get-volume-chapters', {
+                    book_id: bookId, volume_id: vid, page: 1, pageSize: 50, page_size: 50
+                });
                 var chapters = rule._list(cres);
-                var volTitle = rule._clean(vol.title || vol.volume_title || '');
                 for (var j = 0; j < chapters.length; j++) {
                     var c = chapters[j];
                     if (!c || !c.chapter_id) continue;
                     var ttl = c.title || c.chapter_title || ('第' + (c.chapter_no || '') + '章');
-                    var nm = rule._clean(ttl);
-                    if (volTitle && j === 0) nm = '[' + volTitle + '] ' + nm;
-                    urls.push(nm + '$' + 'chapter_' + bookId + '_' + c.chapter_id);
+                    urls.push(rule._clean(ttl) + '$' + 'chapter_' + bookId + '_' + c.chapter_id);
                 }
             }
         } catch (e) {
-            // 目录失败不影响详情本身
+            // 目录失败不影响详情
         }
 
         return {
