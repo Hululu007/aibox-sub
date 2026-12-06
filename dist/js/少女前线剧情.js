@@ -8,7 +8,7 @@
 var rule = {
   类型: '小说',
   title: '少女前线剧情',
-  version: '1.2.0',
+  version: '1.3.0',
   host: 'https://elmolibrary.com',
   url: '/data/b/fyid.js',
   play_parse: true,
@@ -271,13 +271,16 @@ var rule = {
   },
 
   // t / ch[].t 顺序：[英文, 中文, 日文, 韩文]
+  // _lang 0=中文→1，1=英文→0，2=日文→2，3=韩文→3
+  // 目标语言为空时依次回退，最后取任意非空值（部分章节只有编号，如 ["","51021","",""]）
   _pick: function (arr, lang) {
     if (!arr || !arr.length) return '';
-    var idx = [1, 0, 2, 3][lang];
-    if (idx === undefined) idx = 1;
-    var v = arr[idx];
-    if (v === undefined || v === null || v === '') v = arr[0];
-    return String(v || '').trim();
+    var order = [[1, 0, 2, 3], [0, 1, 2, 3], [2, 0, 1, 3], [3, 0, 1, 2]][lang] || [1, 0, 2, 3];
+    for (var i = 0; i < order.length; i++) {
+      var v = arr[order[i]];
+      if (v !== undefined && v !== null && String(v).trim() !== '') return String(v).trim();
+    }
+    return '';
   },
 
   一级: async function (tid, pg, filter, extend) {
@@ -372,11 +375,22 @@ var rule = {
       }
     } else {
       var l = ch.l || [];
+      // sc 字段是「行号 → 配图路径」映射，如 {"2":"/rc/img/cg/secretfile_area4.webp"}
+      var sc = ch.sc || {};
       // row 结构：[类型, 序号, 英文, 中文, 日文, 韩文]
       var langIdx = [3, 2, 4, 5][rule._lang];
       if (langIdx === undefined) langIdx = 3;
       for (var k = 0; k < l.length; k++) {
         var row = l[k];
+        // 该行若有配图，先输出图片标记（阅读器按 ^@@IMG:x0x0@@url@@$ 渲染）
+        var imgPath = sc[k] !== undefined ? sc[k] : sc[String(k)];
+        if (imgPath) {
+          var imgUrl = String(imgPath);
+          if (imgUrl.charAt(0) === '/') imgUrl = rule.host + imgUrl;
+          else if (imgUrl.indexOf('//') === 0) imgUrl = 'https:' + imgUrl;
+          else if (!/^https?:/i.test(imgUrl)) imgUrl = rule.host + '/' + imgUrl;
+          lines.push('@@IMG:0x0@@' + imgUrl + '@@');
+        }
         if (!row || row.length < 3) continue;
         var t = row[langIdx];
         if (t === undefined || t === null || t === '') t = row[2];
