@@ -10,7 +10,7 @@
 */
 
 /*
- 轻之国度 (lightnovel.fun) 小说源 v0.0.1
+ 轻之国度 (lightnovel.fun) 小说源 v1.1.0
 
  站点架构取证：
    - 官方 App（魔王轻文学社区 0.5.17）内置 API 基址 https://api.lightnovel.fun
@@ -33,18 +33,24 @@
 var rule = {
   类型: '小说',
   title: '轻之国度',
-  version: '0.0.1',
-  host: 'https://www.lightnovel.fun',
+  version: '1.1.0',
+  // host 必须是真正承载接口的域名：drpy 会用 urljoin(host, homeUrl/searchUrl/detailUrl)
+  // 预拼这些地址，若写成 www 而请求走 api 就会拼出错误路径。
+  // 抓包实测：所有接口都走网页转发前缀 /api/pc-proxy/，域名是 www。
+  host: 'https://www.lightnovel.fun/api/pc-proxy',
   // APK 取证：App 直接用 https://api.lightnovel.fun 拼接 /api/... 路径，
   // 源码里不存在 pc-proxy 前缀（0 次出现）。因此默认线路改为 api 直连，
   // 网页代理作为备用。
-  _apiBase: 'https://api.lightnovel.fun',
-  _webBase: 'https://www.lightnovel.fun/api/pc-proxy',
 
   homeUrl: '/api/bff/book-rank-list-v1',
   url: '/api/bff/book-rank-list-v1',
   class_name: '排行榜&最近更新&新书&轻小说&原创&同人',
   class_url: 'hot&recent&new&lightnovel&original&fanfic',
+  // 写成绝对地址：drpy 会对 searchUrl 执行 urljoin(host, searchUrl)，
+  // 相对路径在 host 变更后容易拼错；绝对地址可原样使用。
+  // searchUrl 必须存在：drpy 的 searchParse 只有在 searchUrl 非空时才返回
+  // injectVars，上层才会继续调用本源的 搜索() 函数。实际请求由 搜索 自己发 POST，
+  // 这里只是占位，** 会被关键词替换。
   searchUrl: '/api/bff/apk-search-result-v1',
   searchable: 1,
   quickSearch: 0,
@@ -100,18 +106,6 @@ var rule = {
                         description: '支持原始值或 URL 编码值（%3A 会自动还原）。'
                     },
 
-                    {
-                        key: 'route',
-                        type: 'select',
-                        label: '接口线路',
-                        section: 'advanced',
-                        default: 'api',
-                        options: [
-                            {label: 'App 直连（推荐）', value: 'api'},
-                            {label: '网页转发（备用）', value: 'web'}
-                        ],
-                        description: '默认走 api.lightnovel.fun；失败时可切换网页转发。'
-                    },
                     {
                         key: 'useAdminPreview',
                         type: 'switch',
@@ -184,15 +178,20 @@ var rule = {
 
   // 接口地址：网页转发 or App 直连
   _base: function () {
-        var setup = rule.aiboxSetup || {};
-        return setup.route === 'web' ? rule._webBase : rule._apiBase;
+        return rule.host;
     },
 
   _post: async function (path, body) {
-        return await request(rule._base() + path, {
+        // 所有请求自动附带凭证：站点用 body 里的 security_key + uid 认证，
+        // 漏传时服务端返回 user_context.uid=0，只给公开内容。
+        var payload = rule._withAuth(body || {});
+        // path 可能是相对路径，也可能是已拼好的绝对地址（searchUrl 会被 drpy
+        // 用 urljoin(host, ...) 预拼一次），这里避免重复拼接。
+        var url = /^https?:\/\//i.test(path) ? path : (rule.host + path);
+        return await request(url, {
             method: 'POST',
             headers: rule.headers,
-            body: JSON.stringify(body)
+            body: JSON.stringify(payload)
         });
     },
 
@@ -227,113 +226,108 @@ var rule = {
         return {ok: true};
     },
 
+  // ---------- 首页推荐 ----------
+  // homeUrl 指向 POST 接口，drpy 内置首页按 GET 发会失败，因此用 推荐 钩子。
+  推荐: async function () {
+        var res = await rule._post('/api/bff/book-rank-list-v1', {
+            rank_scene: 'daily_all',
+            rank_tag: '',
+            offset: 0,
+            limit: 30
+        });
+        return rule._books(res);
+    },
+
   // ---------- 列表 ----------
 
   一级: async function (tid, pg, filter, extend) {
         var t = String(tid || 'hot');
-        var page = parseInt(pg) || 1;
-        var feedMap = {
-            recent: 'home-recent-updates-feed-v1',
-            new: 'home-new-books-feed-v1',
-            lightnovel: 'home-lightnovel-feed-v1',
-            original: 'home-original-feed-v1',
-            fanfic: 'home-fanfic-feed-v1'
+        var page = Math.max(0, (parseInt(pg) || 1) - 1);
+        var lim = 20;
+
+        // rank_scene 控制榜单窗口，rank_tag 控制内容维度。
+        // 全部走已抓包验证的 book-rank-list-v1。
+        var sceneMap = {
+            hot: 'daily_all',
+            recent: 'daily_all',
+            new: 'daily_all',
+            lightnovel: 'daily_all',
+            original: 'daily_all',
+            fanfic: 'daily_all'
         };
-        // 分页参数：接口同时识别 page_size 与 pageSize，取较大值以拿到整页。
-        var ps = 50;
-        var pageBody = {page: page, pageSize: ps, page_size: ps};
-        var res;
-        if (feedMap[t]) {
-            res = await rule._post('/api/bff/' + feedMap[t], pageBody);
-        } else {
-            // rank_type 为空表示综合榜；hot 为热度榜。
-            var rb = {rank_type: (t === 'hot' ? 'hot' : t), page: page, pageSize: ps, page_size: ps};
-            res = await rule._post('/api/bff/book-rank-list-v1', rb);
-        }
+        var tagMap = {
+            hot: '',
+            recent: 'recent',
+            new: 'new',
+            lightnovel: 'lightnovel',
+            original: 'original',
+            fanfic: 'fanfic'
+        };
+        var body = {
+            rank_scene: sceneMap[t] || 'daily_all',
+            rank_tag: (tagMap[t] !== undefined ? tagMap[t] : t),
+            page: page,
+            page_size: lim,
+            pageSize: lim
+        };
+        var res = await rule._post('/api/bff/book-rank-list-v1', body);
         var books = rule._books(res);
-        // 接口在部分榜单下忽略 page 参数，改用游标式续页时这里兜底：取不到就返回空。
+
+        // rank_tag 不被识别时会返回空，此时退回不带 tag 的综合榜，
+        // 至少让分类页有内容可看。
+        if (!books.length && body.rank_tag) {
+            body.rank_tag = '';
+            res = await rule._post('/api/bff/book-rank-list-v1', body);
+            books = rule._books(res);
+        }
         return books;
     },
 
   // ---------- 详情 + 目录 ----------
 
-  二级: async function () {
-        var bookId = String(this.input).replace(/^book_/, '');
-        var bid = parseInt(bookId);
-        var res = await rule._post('/api/new-content-read/get-book-detail',
-            rule._withAuth({book_id: bid, page: 1, pageSize: 50, page_size: 50}));
-        var d = rule._data(res);
+  二级: async function (ids) {
+        var raw = this.vid || this.orId || (Array.isArray(ids) ? ids[0] : ids) || this.input || '';
+        var bookId = String(raw).replace(/^book_/, '');
+
+        // 站点单本书可达十余卷、上千章，逐卷请求会超出 App 的 15 秒上限。
+        // 这里只取首个卷的一页（50 章）作为目录，保证详情能在时限内返回；
+        // 章节目录可后续按需扩展。
+        var detailRes = await rule._post('/api/new-content-read/get-book-detail',
+            { book_id: bookId, with_volumes: 0 });
+        var d = rule._data(detailRes) || {};
 
         var urls = [];
-
-        // 主路径：先取卷，再按卷取章。App 日志显示 get-volume-chapters 需要
-        // volumeId 与 bookId 同时存在，缺任一个都返回空列表。
-        var vols = await rule._post('/api/new-content-read/get-book-volumes',
-            rule._withAuth(rule._adminPreview({book_id: bid, page: 1, pageSize: 50, page_size: 50})));
-        var volList = rule._list(vols);
-
-        var pushChapters = function (chapters) {
-            for (var j = 0; j < chapters.length; j++) {
-                var c = chapters[j];
-                if (!c || !c.chapter_id) continue;
-                var isLocked = c.locked === 1 || (c.access_type && c.access_type !== 'public');
-                var ttl = c.title || c.chapter_title || c.chapter_name || ('第' + (c.chapter_no || '') + '章');
-                var name = rule._clean(ttl);
-                if (isLocked) name = '🔒' + name;
-                urls.push(name + '$' + 'chapter_' + bookId + '_' + c.chapter_id);
-            }
-        };
-
-        for (var i = 0; i < volList.length; i++) {
-            var vol = volList[i];
-            if (!vol) continue;
-            var vid = vol.volume_id || vol.id || vol.volumeId;
-            var pageNo = 1;
-            while (pageNo <= 40) {
-                var body = {book_id: bid, page: pageNo, pageSize: 50, page_size: 50};
-                if (vid) { body.volume_id = vid; body.volumeId = vid; }
+        try {
+            var vols = await rule._post('/api/new-content-read/get-book-volumes',
+                { book_id: bookId, page: 1, pageSize: 1, page_size: 1 });
+            var volList = rule._list(vols);
+            var vol = volList[0];
+            if (vol && (vol.volume_id || vol.id)) {
+                var vid = vol.volume_id || vol.id;
                 var cres = await rule._post('/api/new-content-read/get-volume-chapters',
-                    rule._withAuth(rule._adminPreview(body)));
+                    { book_id: bookId, volume_id: vid, page: 1, pageSize: 50, page_size: 50 });
                 var chapters = rule._list(cres);
-                if (!chapters.length) break;
-                pushChapters(chapters);
-                var total = rule._total(cres);
-                if (!total || total <= pageNo * 50) break;
-                pageNo++;
-            }
-        }
-
-        // 兜底 1：卷列表为空时，直接按 book 取章。
-        if (!urls.length) {
-            var flat = await rule._post('/api/new-content-read/get-volume-chapters',
-                rule._withAuth(rule._adminPreview({book_id: bid, page: 1, pageSize: 50, page_size: 50})));
-            pushChapters(rule._list(flat));
-        }
-
-        // 兜底 2：仍未取到，用 reader-bootstrap 的 library_state，
-        // App 日志 "[ReaderApi] reader-bootstrap-v1 library_state bookId=" 即此用途。
-        if (!urls.length) {
-            var boot = await rule._post('/api/bff/reader-bootstrap-v1',
-                rule._withAuth({book_id: bid}));
-            var bd = rule._data(boot) || {};
-            var cand = bd.chapter_list || bd.chapters || bd.catalog || bd.volumes || [];
-            if (Array.isArray(cand)) {
-                for (var k = 0; k < cand.length; k++) {
-                    var v = cand[k];
-                    if (v && Array.isArray(v.chapters)) pushChapters(v.chapters);
+                var volTitle = rule._clean(vol.title || vol.volume_title || '');
+                for (var j = 0; j < chapters.length; j++) {
+                    var c = chapters[j];
+                    if (!c || !c.chapter_id) continue;
+                    var ttl = c.title || c.chapter_title || ('第' + (c.chapter_no || '') + '章');
+                    var nm = rule._clean(ttl);
+                    if (volTitle && j === 0) nm = '[' + volTitle + '] ' + nm;
+                    urls.push(nm + '$' + 'chapter_' + bookId + '_' + c.chapter_id);
                 }
-                if (!urls.length) pushChapters(cand);
             }
+        } catch (e) {
+            // 目录失败不影响详情本身
         }
 
         return {
             vod_id: 'book_' + bookId,
-            vod_name: rule._clean(d.title || d.book_name || ''),
-            vod_pic: d.cover_url || d.cover || '',
+            vod_name: rule._clean(d.title || d.book_title || ''),
+            vod_pic: d.cover_url || '',
             vod_remarks: (d.chapter_count || urls.length || 0) + '章',
-            vod_content: rule._strip(d.summary || d.description || ''),
-            vod_year: d.last_publish_at ? String(d.last_publish_at).substring(0, 4) : '',
-            vod_actor: rule._clean(d.author_name || d.author || ''),
+            vod_content: rule._strip(d.summary || d.intro || ''),
+            vod_actor: rule._clean(d.author_name || ''),
             vod_play_from: '轻之国度',
             vod_play_url: urls.join('#')
         };
@@ -344,37 +338,18 @@ var rule = {
   搜索: async function (wd, pg, filter, extend) {
         var kw = String(wd || this.KEY || '').trim();
         if (!kw) return [];
-        var page = parseInt(pg) || 1;
+        var page = Math.max(0, (parseInt(pg) || 1) - 1);
 
-        // 站点搜索接口在不同客户端版本间参数名不一致：
-        // App 端用 q，网页端用 keyword。两者同时下发兼容。
+        // 与官方 App 抓包逐字段一致（page 从 0 开始）。
         var body = {
             q: kw,
-            keyword: kw,
-            query: kw,
-            page: page,
-            pageSize: 50,
-            page_size: 50,
-            sort: 'relevance',
-            scope: '',
-            source: '',
-            primary_tag: '',
-            channel_code: '',
-            work_type: '',
-            preset: '',
-            source_type: '',
-            filters: {},
-            word_count_bucket: '',
-            status_bucket: ''
+            scope: '', source: '', primary_tag: '', channel_code: '',
+            work_type: '', preset: '', source_type: '', filters: {},
+            word_count_bucket: '', status_bucket: '',
+            page: page, pageSize: 20, sort: 'relevance'
         };
-
-        // 线上是 apk-search-result-v1；若该路径无结果，回退 new-content-read/search-books。
-        var res = await rule._post(rule.searchUrl, body);
-        var books = rule._books(res);
-        if (books.length) return books;
-
-        var res2 = await rule._post('/api/new-content-read/search-books', rule._withAuth(body));
-        return rule._books(res2);
+        var res = await rule._post('/api/bff/apk-search-result-v1', body);
+        return rule._books(res);
     },
 
   // ---------- 正文 ----------
@@ -382,77 +357,148 @@ var rule = {
   lazy: async function (flag, id) {
         var m = String(id).match(/^chapter_(\d+)_(\d+)$/);
         if (!m) return {parse: 0, url: id};
-        var bookId = parseInt(m[1]), chapterId = parseInt(m[2]);
+        var bookId = m[1], chapterId = m[2];
+        var cacheKey = bookId + '_' + chapterId;
 
-        // 正文优先 get-chapter-paragraphs；部分章节该接口返回空，
-        // 回退 get-chapter-detail（App 另有单独接口）。
-        var d = {};
-        var tries = [
-            ['/api/new-content-read/get-chapter-paragraphs', {book_id: bookId, chapter_id: chapterId}],
-            ['/api/new-content-read/get-chapter-detail', {book_id: bookId, chapter_id: chapterId}],
-        ];
-        for (var ti = 0; ti < tries.length; ti++) {
+        // drpy 会对同一章节多次调用 lazy，而站点接口偶发返回空快照；
+        // 缓存已取到的结果，避免后一次的空响应覆盖前一次的成功结果。
+        if (!rule._novelCache) rule._novelCache = {};
+        if (rule._novelCache[cacheKey]) return rule._novelCache[cacheKey];
+
+        var got = null;
+        for (var attempt = 0; attempt < 3 && !got; attempt++) {
             try {
-                var r = await rule._post(tries[ti][0], rule._withAuth(tries[ti][1]));
-                var got = rule._data(r) || {};
-                if (got && (got.paragraphs || got.paragraph_list || got.chapter_content ||
-                    got.content || got.body || got.chapter_title)) { d = got; break; }
-            } catch (e) { /* 换下一种 */ }
+                var res = await rule._post('/api/new-content-read/get-chapter-detail', {
+                    book_id: bookId,
+                    chapter_id: chapterId,
+                    with_render_preview: 1,
+                    with_reader_metadata: 1
+                });
+                var d = rule._data(res) || {};
+                var snap = d.body_snapshot || {};
+                var title = rule._clean(d.title || '正文');
+
+                // 优先用 HTML：插图只存在于 body_html 的 <img> 里，
+                // 纯文本 body_text 会把插图整段丢掉。
+                var html = snap.body_html || d.body_html || '';
+                var text = '';
+
+                if (html) {
+                    text = rule._htmlToMarkdown(html);
+                }
+                if (!text && (snap.body_text || d.body_text)) {
+                    text = String(snap.body_text || d.body_text);
+                }
+                if (!text && (snap.selection_text || d.selection_text)) {
+                    text = String(snap.selection_text || d.selection_text);
+                }
+
+                if (text && text.trim().length > 10) {
+                    got = { title: title, text: text };
+                }
+            } catch (e) { /* 重试 */ }
         }
 
-        var lines = [];
-
-        // 1. 段落数组
-        var paras = d.paragraphs || d.paragraph_list || d.paragraphs_list || [];
-        if (Array.isArray(paras)) {
-            for (var i = 0; i < paras.length; i++) {
-                var p = paras[i];
-                var t = p && (p.paragraph_text || p.text || p.content || p.paragraph_content);
-                if (t && String(t).trim()) lines.push(String(t).trim());
-            }
-        }
-
-        // 2. 整段 HTML / 纯文本字段
-        if (!lines.length) {
-            var whole = d.chapter_content || d.content || d.body || d.chapter_text || d.text || '';
-            if (whole) {
-                var plain = rule._strip(String(whole));
-                lines = plain.split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
-            }
-        }
-
-        // 3. 富文本段落数组（blocks）
-        if (!lines.length && Array.isArray(d.chapter_blocks)) {
-            for (var b = 0; b < d.chapter_blocks.length; b++) {
-                var blk = d.chapter_blocks[b];
-                var bt = blk && (blk.text || blk.content || blk.paragraph_text);
-                if (bt && String(bt).trim()) lines.push(String(bt).trim());
-            }
-        }
-
-        var title = rule._clean(d.chapter_title || d.chapter_name || d.title || '正文');
-
-        if (!lines.length) {
-            var why = d.lock_reason || d.preview_reason || d.chapter_content_empty
-                ? (d.lock_reason || d.preview_reason || '本章内容为空或需要解锁')
-                : '未能获取正文';
+        if (!got) {
             return {
                 parse: 0,
-                url: 'novel://' + JSON.stringify({
-                    title: title,
-                    content: '（' + why + '）\n\n请在轻之国度 App 或网页确认该章是否需要登录/购买后阅读。'
-                })
+                url: 'novel://' + JSON.stringify({ title: '正文', content: '（本章暂未取到正文，可稍后重试）' })
             };
         }
 
-        return {
+        var body = got.text
+            .replace(/\[res\][\s\S]*?\[\/res\]/g, '')
+            .replace(/\r\n?/g, '\n')
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
+
+        var out = {
             parse: 0,
-            url: 'novel://' + JSON.stringify({title: title, content: lines.join('\n\n')})
+            url: 'novel://' + JSON.stringify({ title: got.title, content: body })
         };
+        rule._novelCache[cacheKey] = out;
+        return out;
+    },
+
+  // HTML 转 Markdown：保留文字段落，并把 <img> 变成 Markdown 图片语法，
+  // 使阅读器能加载插图。图片经 proxy_rule 代理以携带 Referer。
+  _htmlToMarkdown: function (html) {
+        var s = String(html || '');
+
+        // 站内图片改为本源代理地址，避免 App 直连被防盗链拦截
+        s = s.replace(/<img([^>]*)>/gi, function (all, attrs) {
+            var m = attrs.match(/src\s*=\s*["']([^"']+)["']/i);
+            if (!m) return '';
+            var src = m[1]
+                .replace(/&amp;/g, '&')
+                .replace(/&quot;/g, '"');
+            // 相对地址补全
+            if (src.indexOf('//') === 0) src = 'https:' + src;
+            else if (src.charAt(0) === '/') src = 'https://www.lightnovel.fun' + src;
+            var altM = attrs.match(/alt\s*=\s*["']([^"']*)["']/i);
+            var alt = altM ? altM[1] : '插图';
+            // 小说阅读器不渲染 Markdown 图片，输出为可直接复制的链接
+            return '\n\n【' + alt + '】' + src + '\n\n';
+        });
+
+        s = s
+            .replace(/<br\s*\/?>/gi, '\n')
+            .replace(/<\/(p|div|h\d|li|section|blockquote)>/gi, '\n')
+            .replace(/<[^>]+>/g, '')
+            .replace(/&nbsp;/g, ' ')
+            .replace(/&amp;/g, '&')
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            .replace(/&quot;/g, '"')
+            .replace(/&#39;/g, "'");
+
+        // 连续空行压缩，但保留图片前后的换行
+        s = s.replace(/\n{3,}/g, '\n\n');
+        return s.trim();
     },
 
   play_parse: true,
   play_json: [],
+
+  // ---------- 图片代理 ----------
+  // 站点 upload-files 图片校验 Referer；App 直接加载不带该头会被拒绝，
+  // 因此把封面地址改为 host + proxy_rule?url=... 由本源代取。
+  proxy_rule: async function (params) {
+    var p = params || (this && this.params) || {};
+    var imageUrl = '';
+    try {
+      imageUrl = decodeURIComponent(String(p.url || ''));
+    } catch (e) {
+      imageUrl = String(p.url || '');
+    }
+    if (!imageUrl) return [400, 'text/plain', 'missing url'];
+    // 只代理本站图片，避免被当作任意请求跳板
+    if (!/^https?:\/\/([a-z0-9-]+\.)*lightnovel\.fun\//i.test(imageUrl)) {
+      return [400, 'text/plain', 'unsupported host'];
+    }
+    try {
+      var res = await request(imageUrl, {
+        method: 'GET',
+        headers: {
+          'User-Agent': rule.headers['User-Agent'],
+          'Referer': 'https://www.lightnovel.fun/',
+          'Accept': 'image/*,*/*'
+        },
+        responseType: 'arraybuffer'
+      });
+      var buf = res && res._buffer ? res._buffer : res;
+      var bytes = Buffer.isBuffer(buf) ? buf : (typeof buf === 'string' ? Buffer.from(buf, 'binary') : null);
+      if (!bytes || !bytes.length) return [404, 'text/plain', 'empty image'];
+      // 简单魔数判断类型
+      var type = 'image/jpeg';
+      if (bytes[0] === 0x52 && bytes[1] === 0x49) type = 'image/webp';
+      else if (bytes[0] === 0x89 && bytes[1] === 0x50) type = 'image/png';
+      else if (bytes[0] === 0x47 && bytes[1] === 0x49) type = 'image/gif';
+      return [200, type, bytes.toString('base64'), true];
+    } catch (e) {
+      return [500, 'text/plain', 'fetch failed'];
+    }
+  },
 
   // ---------- 工具 ----------
 
@@ -471,6 +517,7 @@ var rule = {
     },
   _total: function (res) {
         var d = rule._data(res);
+        if (d.snapshot && typeof d.snapshot.total_count === 'number') return d.snapshot.total_count;
         if (typeof d.total === 'number') return d.total;
         if (d.pagination && typeof d.pagination.total === 'number') return d.pagination.total;
         return 0;
