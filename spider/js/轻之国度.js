@@ -1,7 +1,7 @@
 /*
 @header({
   searchable: 1,
-  filterable: 0,
+  filterable: 1,
   quickSearch: 0,
   lang: 'ds',
   '类型': '小说',
@@ -10,7 +10,7 @@
 */
 
 /*
- 轻之国度 (lightnovel.fun) 小说源 v2.0.3
+ 轻之国度 (lightnovel.fun) 小说源 v2.1.0
 
  站点架构取证：
    - 官方 App（魔王轻文学社区 0.5.17）内置 API 基址 https://api.lightnovel.fun
@@ -33,7 +33,7 @@
 var rule = {
   类型: '小说',
   title: '轻之国度',
-  version: '2.0.3',
+  version: '2.1.0',
   host: 'https://www.lightnovel.fun',
   _apiBase: 'https://www.lightnovel.fun/api/pc-proxy',
   _appBase: 'https://api.lightnovel.fun/proxy',
@@ -45,7 +45,14 @@ var rule = {
   searchUrl: '/api/bff/apk-search-result-v1',
   searchable: 1,
   quickSearch: 0,
-  filterable: 0,
+  // 同人/原创/轻小说各有独立 feed；保留筛选位以便站点扩展分类时直接可用。
+  filterable: 1,
+  filter_url: '',
+  filter: {
+    sort: [{key: 'sort', name: '排序', value: [
+      {n: '综合', v: ''}, {n: '热度', v: 'hot'}, {n: '最新', v: 'new'}
+    ]}]
+  },
 
   headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
@@ -229,68 +236,90 @@ var rule = {
             original: 'home-original-feed-v1',
             fanfic: 'home-fanfic-feed-v1'
         };
+        // 分页参数：接口同时识别 page_size 与 pageSize，取较大值以拿到整页。
+        var ps = 50;
+        var pageBody = {page: page, pageSize: ps, page_size: ps};
         var res;
         if (feedMap[t]) {
-            res = await rule._post('/api/bff/' + feedMap[t], {page: page, pageSize: 20, page_size: 20});
+            res = await rule._post('/api/bff/' + feedMap[t], pageBody);
         } else {
-            res = await rule._post('/api/bff/book-rank-list-v1', {
-                rank_type: (t === 'hot' ? 'hot' : t),
-                page: page, pageSize: 20, page_size: 20
-            });
+            // rank_type 为空表示综合榜；hot 为热度榜。
+            var rb = {rank_type: (t === 'hot' ? 'hot' : t), page: page, pageSize: ps, page_size: ps};
+            res = await rule._post('/api/bff/book-rank-list-v1', rb);
         }
-        return rule._books(res);
+        var books = rule._books(res);
+        // 接口在部分榜单下忽略 page 参数，改用游标式续页时这里兜底：取不到就返回空。
+        return books;
     },
 
   // ---------- 详情 + 目录 ----------
 
   二级: async function () {
         var bookId = String(this.input).replace(/^book_/, '');
+        var bid = parseInt(bookId);
         var res = await rule._post('/api/new-content-read/get-book-detail',
-            rule._withAuth({book_id: parseInt(bookId), page: 1, pageSize: 20}));
+            rule._withAuth({book_id: bid, page: 1, pageSize: 50, page_size: 50}));
         var d = rule._data(res);
 
+        var urls = [];
+
+        // 主路径：先取卷，再按卷取章。App 日志显示 get-volume-chapters 需要
+        // volumeId 与 bookId 同时存在，缺任一个都返回空列表。
         var vols = await rule._post('/api/new-content-read/get-book-volumes',
-            rule._withAuth(rule._adminPreview({book_id: parseInt(bookId), page: 1, pageSize: 50, page_size: 50})));
+            rule._withAuth(rule._adminPreview({book_id: bid, page: 1, pageSize: 50, page_size: 50})));
         var volList = rule._list(vols);
 
-        // 没有卷信息时退回直接取章节目录
-        if (!volList.length) {
-            var flat = await rule._post('/api/new-content-read/get-volume-chapters',
-                rule._withAuth(rule._adminPreview({book_id: parseInt(bookId), page: 1, pageSize: 50, page_size: 50})));
-            volList = [{volume_id: 0, _flat: true, _res: flat}];
-        }
+        var pushChapters = function (chapters) {
+            for (var j = 0; j < chapters.length; j++) {
+                var c = chapters[j];
+                if (!c || !c.chapter_id) continue;
+                var isLocked = c.locked === 1 || (c.access_type && c.access_type !== 'public');
+                var ttl = c.title || c.chapter_title || c.chapter_name || ('第' + (c.chapter_no || '') + '章');
+                var name = rule._clean(ttl);
+                if (isLocked) name = '🔒' + name;
+                urls.push(name + '$' + 'chapter_' + bookId + '_' + c.chapter_id);
+            }
+        };
 
-        var urls = [];
         for (var i = 0; i < volList.length; i++) {
             var vol = volList[i];
             if (!vol) continue;
+            var vid = vol.volume_id || vol.id || vol.volumeId;
             var pageNo = 1;
-            while (true) {
-                var body = {
-                    book_id: parseInt(bookId),
-                    page: pageNo,
-                    pageSize: 50,
-                    page_size: 50
-                };
-                if (!vol._flat && vol.volume_id) body.volume_id = vol.volume_id;
-                var cres = vol._flat && pageNo === 1 ? vol._res
-                    : await rule._post('/api/new-content-read/get-volume-chapters',
-                        rule._withAuth(rule._adminPreview(body)));
-
+            while (pageNo <= 40) {
+                var body = {book_id: bid, page: pageNo, pageSize: 50, page_size: 50};
+                if (vid) { body.volume_id = vid; body.volumeId = vid; }
+                var cres = await rule._post('/api/new-content-read/get-volume-chapters',
+                    rule._withAuth(rule._adminPreview(body)));
                 var chapters = rule._list(cres);
                 if (!chapters.length) break;
-                for (var j = 0; j < chapters.length; j++) {
-                    var c = chapters[j];
-                    if (!c || !c.chapter_id) continue;
-                    var isLocked = c.locked === 1 || (c.access_type && c.access_type !== 'public');
-                    var name = rule._clean(c.title || ('第' + (c.chapter_no || '') + '章'));
-                    if (isLocked) name = '🔒' + name;
-                    urls.push(name + '$' + 'chapter_' + bookId + '_' + c.chapter_id);
-                }
+                pushChapters(chapters);
                 var total = rule._total(cres);
-                if (total <= pageNo * 50) break;
+                if (!total || total <= pageNo * 50) break;
                 pageNo++;
-                if (pageNo > 40) break;
+            }
+        }
+
+        // 兜底 1：卷列表为空时，直接按 book 取章。
+        if (!urls.length) {
+            var flat = await rule._post('/api/new-content-read/get-volume-chapters',
+                rule._withAuth(rule._adminPreview({book_id: bid, page: 1, pageSize: 50, page_size: 50})));
+            pushChapters(rule._list(flat));
+        }
+
+        // 兜底 2：仍未取到，用 reader-bootstrap 的 library_state，
+        // App 日志 "[ReaderApi] reader-bootstrap-v1 library_state bookId=" 即此用途。
+        if (!urls.length) {
+            var boot = await rule._post('/api/bff/reader-bootstrap-v1',
+                rule._withAuth({book_id: bid}));
+            var bd = rule._data(boot) || {};
+            var cand = bd.chapter_list || bd.chapters || bd.catalog || bd.volumes || [];
+            if (Array.isArray(cand)) {
+                for (var k = 0; k < cand.length; k++) {
+                    var v = cand[k];
+                    if (v && Array.isArray(v.chapters)) pushChapters(v.chapters);
+                }
+                if (!urls.length) pushChapters(cand);
             }
         }
 
@@ -311,17 +340,38 @@ var rule = {
 
   搜索: async function (wd, pg, filter, extend) {
         var kw = String(wd || this.KEY || '').trim();
-        var res = await rule._post(rule.searchUrl, {
+        if (!kw) return [];
+        var page = parseInt(pg) || 1;
+
+        // 站点搜索接口在不同客户端版本间参数名不一致：
+        // App 端用 q，网页端用 keyword。两者同时下发兼容。
+        var body = {
             q: kw,
             keyword: kw,
-            scope: '', source: '', primary_tag: '', channel_code: '',
-            work_type: '', preset: '', source_type: '', filters: {},
-            word_count_bucket: '', status_bucket: '',
-            page: parseInt(pg) || 1,
-            pageSize: 20,
-            sort: 'relevance'
-        });
-        return rule._books(res);
+            query: kw,
+            page: page,
+            pageSize: 50,
+            page_size: 50,
+            sort: 'relevance',
+            scope: '',
+            source: '',
+            primary_tag: '',
+            channel_code: '',
+            work_type: '',
+            preset: '',
+            source_type: '',
+            filters: {},
+            word_count_bucket: '',
+            status_bucket: ''
+        };
+
+        // 线上是 apk-search-result-v1；若该路径无结果，回退 new-content-read/search-books。
+        var res = await rule._post(rule.searchUrl, body);
+        var books = rule._books(res);
+        if (books.length) return books;
+
+        var res2 = await rule._post('/api/new-content-read/search-books', rule._withAuth(body));
+        return rule._books(res2);
     },
 
   // ---------- 正文 ----------
@@ -329,39 +379,65 @@ var rule = {
   lazy: async function (flag, id) {
         var m = String(id).match(/^chapter_(\d+)_(\d+)$/);
         if (!m) return {parse: 0, url: id};
-        var bookId = m[1], chapterId = m[2];
+        var bookId = parseInt(m[1]), chapterId = parseInt(m[2]);
 
-        var res = await rule._post('/api/new-content-read/get-chapter-paragraphs',
-            rule._withAuth({book_id: parseInt(bookId), chapter_id: parseInt(chapterId)}));
-        var d = rule._data(res) || {};
+        // 正文优先 get-chapter-paragraphs；部分章节该接口返回空，
+        // 回退 get-chapter-detail（App 另有单独接口）。
+        var d = {};
+        var tries = [
+            ['/api/new-content-read/get-chapter-paragraphs', {book_id: bookId, chapter_id: chapterId}],
+            ['/api/new-content-read/get-chapter-detail', {book_id: bookId, chapter_id: chapterId}],
+        ];
+        for (var ti = 0; ti < tries.length; ti++) {
+            try {
+                var r = await rule._post(tries[ti][0], rule._withAuth(tries[ti][1]));
+                var got = rule._data(r) || {};
+                if (got && (got.paragraphs || got.paragraph_list || got.chapter_content ||
+                    got.content || got.body || got.chapter_title)) { d = got; break; }
+            } catch (e) { /* 换下一种 */ }
+        }
 
         var lines = [];
-        var paras = d.paragraphs || d.paragraph_list || [];
+
+        // 1. 段落数组
+        var paras = d.paragraphs || d.paragraph_list || d.paragraphs_list || [];
         if (Array.isArray(paras)) {
             for (var i = 0; i < paras.length; i++) {
-                var t = paras[i] && (paras[i].paragraph_text || paras[i].text || paras[i].content);
+                var p = paras[i];
+                var t = p && (p.paragraph_text || p.text || p.content || p.paragraph_content);
                 if (t && String(t).trim()) lines.push(String(t).trim());
             }
         }
 
-        // 部分接口把正文放在整段 HTML / 纯文本字段
+        // 2. 整段 HTML / 纯文本字段
         if (!lines.length) {
-            var whole = d.chapter_content || d.content || d.body || '';
+            var whole = d.chapter_content || d.content || d.body || d.chapter_text || d.text || '';
             if (whole) {
-                var plain = rule._strip(String(whole).replace(/<\/(p|div|br)>/gi, '\n'));
+                var plain = rule._strip(String(whole));
                 lines = plain.split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
             }
         }
 
-        var title = rule._clean(d.chapter_title || d.title || '正文');
+        // 3. 富文本段落数组（blocks）
+        if (!lines.length && Array.isArray(d.chapter_blocks)) {
+            for (var b = 0; b < d.chapter_blocks.length; b++) {
+                var blk = d.chapter_blocks[b];
+                var bt = blk && (blk.text || blk.content || blk.paragraph_text);
+                if (bt && String(bt).trim()) lines.push(String(bt).trim());
+            }
+        }
+
+        var title = rule._clean(d.chapter_title || d.chapter_name || d.title || '正文');
 
         if (!lines.length) {
-            var why = d.lock_reason || d.preview_reason || '本章未解锁';
+            var why = d.lock_reason || d.preview_reason || d.chapter_content_empty
+                ? (d.lock_reason || d.preview_reason || '本章内容为空或需要解锁')
+                : '未能获取正文';
             return {
                 parse: 0,
                 url: 'novel://' + JSON.stringify({
                     title: title,
-                    content: '（' + why + '，请在轻之国度 App 或网页解锁后阅读）\n\n' + (d.preview_text || '')
+                    content: '（' + why + '）\n\n请在轻之国度 App 或网页确认该章是否需要登录/购买后阅读。'
                 })
             };
         }
