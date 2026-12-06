@@ -1,0 +1,468 @@
+{
+  "generatedAt": "2026-12-06T03:35:33.472Z",
+  "subscription": "subscription.json",
+  "total": 45,
+  "enabled": 45,
+  "byCategory": {
+    "video": 27,
+    "novel": 6,
+    "comic": 12
+  },
+  "byOrigin": {
+    "embedded": 27,
+    "share": 17,
+    "rebuilt": 1
+  },
+  "sites": [
+    {
+      "name": "Animoe",
+      "displayName": "Animoe(DS)",
+      "ref": "spider/js/Animoe.js",
+      "category": "video",
+      "groupTag": "",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 15924
+    },
+    {
+      "name": "厂长影视",
+      "displayName": "厂长影视(DS)",
+      "ref": "spider/js/厂长影视.js",
+      "category": "video",
+      "groupTag": "",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 6550
+    },
+    {
+      "name": "次元城",
+      "displayName": "次元城(DS)",
+      "ref": "spider/js/次元城.js",
+      "category": "video",
+      "groupTag": "",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 9630
+    },
+    {
+      "name": "CainFun",
+      "displayName": "CainFun(DS)",
+      "ref": "spider/js/CainFun.js",
+      "category": "video",
+      "groupTag": "动漫",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 18612
+    },
+    {
+      "name": "girlgril动漫",
+      "displayName": "girlgril动漫(DS)",
+      "ref": "spider/js/girlgril动漫.js",
+      "category": "video",
+      "groupTag": "动漫",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 22764
+    },
+    {
+      "name": "Hanime1",
+      "displayName": "Hanime1(DS)",
+      "ref": "spider/js/Hanime1.js",
+      "category": "video",
+      "groupTag": "动漫",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 18775
+    },
+    {
+      "name": "七色番",
+      "displayName": "七色番(DS)",
+      "ref": "spider/js/七色番.js",
+      "category": "video",
+      "groupTag": "动漫",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 12498
+    },
+    {
+      "name": "动漫共和国",
+      "displayName": "动漫共和国(DS)",
+      "ref": "spider/js/动漫共和国.js",
+      "category": "video",
+      "groupTag": "动漫",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 16128
+    },
+    {
+      "name": "动漫巴士",
+      "displayName": "动漫巴士(DS)",
+      "ref": "spider/js/动漫巴士.js",
+      "category": "video",
+      "groupTag": "动漫",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 7112
+    },
+    {
+      "name": "吐槽",
+      "displayName": "吐槽(DS)",
+      "ref": "spider/js/吐槽.js",
+      "category": "video",
+      "groupTag": "动漫",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 9127
+    },
+    {
+      "name": "喵物次元",
+      "displayName": "喵物次元(DS)",
+      "ref": "spider/js/喵物次元.js",
+      "category": "video",
+      "groupTag": "动漫",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 15820
+    },
+    {
+      "name": "囧次元APP",
+      "displayName": "囧次元APP(DS)",
+      "ref": "spider/js/囧次元APP.js",
+      "category": "video",
+      "groupTag": "动漫",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 24280
+    },
+    {
+      "name": "打驴动漫·Q",
+      "displayName": "打驴动漫·Q(DS)",
+      "ref": "spider/js/打驴动漫·Q.js",
+      "category": "video",
+      "groupTag": "动漫",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 24322
+    },
+    {
+      "name": "橘子动漫",
+      "displayName": "橘子动漫(DS)",
+      "ref": "spider/js/橘子动漫.js",
+      "category": "video",
+      "groupTag": "动漫",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 15601
+    },
+    {
+      "name": "次元城APP",
+      "displayName": "次元城APP(DS)",
+      "ref": "spider/js/次元城APP.js",
+      "category": "video",
+      "groupTag": "动漫",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 13266
+    },
+    {
+      "name": "漫闪",
+      "displayName": "漫闪(DS)",
+      "ref": "spider/js/漫闪.js",
+      "category": "video",
+      "groupTag": "动漫",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 14644
+    },
+    {
+      "name": "稀饭动漫",
+      "displayName": "稀饭动漫(DS)",
+      "ref": "spider/js/稀饭动漫.js",
+      "category": "video",
+      "groupTag": "动漫",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 23090
+    },
+    {
+      "name": "蜜柑计划",
+      "displayName": "蜜柑计划(DS)",
+      "ref": "spider/js/蜜柑计划.js",
+      "category": "video",
+      "groupTag": "动漫",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 14914
+    },
+    {
+      "name": "路漫漫",
+      "displayName": "路漫漫(DS)",
+      "ref": "spider/js/路漫漫.js",
+      "category": "video",
+      "groupTag": "动漫",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 46405
+    },
+    {
+      "name": "青空次元",
+      "displayName": "青空次元(DS)",
+      "ref": "spider/js/青空次元.js",
+      "category": "video",
+      "groupTag": "动漫",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 19700
+    },
+    {
+      "name": "808影院",
+      "displayName": "808影院(DS)",
+      "ref": "spider/js/808影院.js",
+      "category": "video",
+      "groupTag": "影视",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 26244
+    },
+    {
+      "name": "一起看影院",
+      "displayName": "一起看影院(DS)",
+      "ref": "spider/js/一起看影院.js",
+      "category": "video",
+      "groupTag": "影视",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 12070
+    },
+    {
+      "name": "好米影院",
+      "displayName": "好米影院(DS)",
+      "ref": "spider/js/好米影院.js",
+      "category": "video",
+      "groupTag": "影视",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 25958
+    },
+    {
+      "name": "懂片帝",
+      "displayName": "懂片帝(DS)",
+      "ref": "spider/js/懂片帝.js",
+      "category": "video",
+      "groupTag": "影视",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 26256
+    },
+    {
+      "name": "七星七猫好看短剧",
+      "displayName": "七星七猫好看短剧(DS)",
+      "ref": "spider/js/七星七猫好看短剧.js",
+      "category": "video",
+      "groupTag": "短剧",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 42560
+    },
+    {
+      "name": "七猫短剧",
+      "displayName": "七猫短剧(DS)",
+      "ref": "spider/js/七猫短剧.js",
+      "category": "video",
+      "groupTag": "短剧",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 9224
+    },
+    {
+      "name": "owllook小说",
+      "displayName": "owllook小说(DS)",
+      "ref": "spider/js/owllook小说.js",
+      "category": "novel",
+      "groupTag": "",
+      "enabled": true,
+      "origin": "share",
+      "bytes": 10645
+    },
+    {
+      "name": "小说阅读网",
+      "displayName": "小说阅读网(DS)",
+      "ref": "spider/js/小说阅读网.js",
+      "category": "novel",
+      "groupTag": "",
+      "enabled": true,
+      "origin": "share",
+      "bytes": 2354
+    },
+    {
+      "name": "番茄小说",
+      "displayName": "番茄小说(DS)",
+      "ref": "spider/js/番茄小说.js",
+      "category": "novel",
+      "groupTag": "",
+      "enabled": true,
+      "origin": "share",
+      "bytes": 18351
+    },
+    {
+      "name": "笔趣阁2345",
+      "displayName": "笔趣阁2345(DS)",
+      "ref": "spider/js/笔趣阁2345.js",
+      "category": "novel",
+      "groupTag": "",
+      "enabled": true,
+      "origin": "share",
+      "bytes": 12106
+    },
+    {
+      "name": "轻小说文库",
+      "displayName": "轻小说文库(DS)",
+      "ref": "spider/js/轻小说文库.js",
+      "category": "novel",
+      "groupTag": "小说",
+      "enabled": true,
+      "origin": "share",
+      "bytes": 41848
+    },
+    {
+      "name": "漫蛙漫画",
+      "displayName": "漫蛙漫画(DS)",
+      "ref": "spider/js/漫蛙漫画.js",
+      "category": "comic",
+      "groupTag": "",
+      "enabled": true,
+      "origin": "share",
+      "bytes": 27569
+    },
+    {
+      "name": "Goda",
+      "displayName": "Goda(DS)",
+      "ref": "spider/js/Goda.js",
+      "category": "comic",
+      "groupTag": "漫画",
+      "enabled": true,
+      "origin": "share",
+      "bytes": 27894
+    },
+    {
+      "name": "MYCOMIC",
+      "displayName": "MYCOMIC(DS)",
+      "ref": "spider/js/MYCOMIC.js",
+      "category": "comic",
+      "groupTag": "漫画",
+      "enabled": true,
+      "origin": "share",
+      "bytes": 14474
+    },
+    {
+      "name": "动漫啦",
+      "displayName": "动漫啦(DS)",
+      "ref": "spider/js/动漫啦.js",
+      "category": "comic",
+      "groupTag": "漫画",
+      "enabled": true,
+      "origin": "share",
+      "bytes": 9198
+    },
+    {
+      "name": "包子漫画",
+      "displayName": "包子漫画(DS)",
+      "ref": "spider/js/包子漫画.js",
+      "category": "comic",
+      "groupTag": "漫画",
+      "enabled": true,
+      "origin": "share",
+      "bytes": 9441
+    },
+    {
+      "name": "奇漫屋",
+      "displayName": "奇漫屋(DS)",
+      "ref": "spider/js/奇漫屋.js",
+      "category": "comic",
+      "groupTag": "漫画",
+      "enabled": true,
+      "origin": "share",
+      "bytes": 11872
+    },
+    {
+      "name": "奇漫屋¹",
+      "displayName": "奇漫屋¹(DS)",
+      "ref": "spider/js/奇漫屋¹.js",
+      "category": "comic",
+      "groupTag": "漫画",
+      "enabled": true,
+      "origin": "share",
+      "bytes": 11553
+    },
+    {
+      "name": "如漫画",
+      "displayName": "如漫画(DS)",
+      "ref": "spider/js/如漫画.js",
+      "category": "comic",
+      "groupTag": "漫画",
+      "enabled": true,
+      "origin": "share",
+      "bytes": 10921
+    },
+    {
+      "name": "拷贝",
+      "displayName": "拷贝(DS)",
+      "ref": "spider/js/拷贝.js",
+      "category": "comic",
+      "groupTag": "漫画",
+      "enabled": true,
+      "origin": "share",
+      "bytes": 28727
+    },
+    {
+      "name": "栗子漫画",
+      "displayName": "栗子漫画(DS)",
+      "ref": "spider/js/栗子漫画.js",
+      "category": "comic",
+      "groupTag": "漫画",
+      "enabled": true,
+      "origin": "share",
+      "bytes": 13196
+    },
+    {
+      "name": "漫拾光",
+      "displayName": "漫拾光(DS)",
+      "ref": "spider/js/漫拾光.js",
+      "category": "comic",
+      "groupTag": "漫画",
+      "enabled": true,
+      "origin": "share",
+      "bytes": 10449
+    },
+    {
+      "name": "漫画大全",
+      "displayName": "漫画大全(DS)",
+      "ref": "spider/js/漫画大全.js",
+      "category": "comic",
+      "groupTag": "漫画",
+      "enabled": true,
+      "origin": "share",
+      "bytes": 19749
+    },
+    {
+      "name": "红果tv",
+      "displayName": "红果tv",
+      "ref": "spider/py/红果tv.py",
+      "category": "video",
+      "groupTag": "短剧",
+      "enabled": true,
+      "origin": "embedded",
+      "bytes": 786230
+    },
+    {
+      "name": "轻之国度",
+      "displayName": "轻之国度(DS)",
+      "ref": "spider/js/轻之国度.js",
+      "category": "novel",
+      "groupTag": "",
+      "enabled": true,
+      "origin": "rebuilt",
+      "bytes": 17636
+    }
+  ]
+}
