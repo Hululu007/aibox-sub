@@ -41,6 +41,8 @@ jobs:
 
       - name: 生成清单
         run: |
+          # 使用相对路径（不传 --base）。App 从哪个地址拉到清单，就用同一个地址
+          # 下载规则文件；主地址失败会自动换成备用地址，规则也跟着换源，不会超时。
           node tools/build-with-overrides.mjs \
             --dir rules --out dist \
             --name "$SUB_NAME" \
