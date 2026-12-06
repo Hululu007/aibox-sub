@@ -226,6 +226,15 @@
       "filterable": 0
     },
     {
+      "key": "aibox-sub-少女前线剧情",
+      "name": "少女前线剧情",
+      "type": 4,
+      "api": "api/%E5%B0%91%E5%A5%B3%E5%89%8D%E7%BA%BF%E5%89%A7%E6%83%85",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
       "key": "aibox-sub-懂片帝",
       "name": "懂片帝",
       "type": 4,
