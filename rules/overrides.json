@@ -262,5 +262,10 @@
     "groupTag": "漫画",
     "displayName": "漫画大全",
     "enabled": true
+  },
+  "少女前线剧情.js": {
+    "category": "novel",
+    "groupTag": "书",
+    "displayName": "少女前线剧情"
   }
 }
