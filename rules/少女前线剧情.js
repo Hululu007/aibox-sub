@@ -8,7 +8,7 @@
 var rule = {
   类型: '小说',
   title: '少女前线剧情',
-  version: '1.3.0',
+  version: '1.4.0',
   host: 'https://elmolibrary.com',
   url: '/data/b/fyid.js',
   play_parse: true,
@@ -374,9 +374,27 @@ var rule = {
         if (v) lines.push(v);
       }
     } else {
-      var l = ch.l || [];
+      var l = ch.l;
       // sc 字段是「行号 → 配图路径」映射，如 {"2":"/rc/img/cg/secretfile_area4.webp"}
       var sc = ch.sc || {};
+      // 部分支线书（装扮故事等）的正文按章拆成独立文件：/data/b/<bookId>/<idx>.js
+      // 格式为 TL.part("id", 章号, {t, sp, l})
+      if (!l) {
+        try {
+          var partText = String(await request(rule.host + '/data/b/' + bookId + '/' + idx + '.js', { headers: rule.headers }) || '');
+          if (partText.indexOf('TL.part(') >= 0) {
+            var braceAt = partText.indexOf('{', partText.indexOf('TL.part('));
+            var objText = rule._slice(partText, braceAt);
+            if (objText) {
+              var part = JSON.parse(rule._toJson(objText));
+              l = part.l || [];
+              if (part.sc && Object.keys(part.sc).length) sc = part.sc;
+              if (!chTitle && part.t) chTitle = rule._pick(part.t, rule._lang);
+            }
+          }
+        } catch (e) { /* 单章失败不阻断 */ }
+      }
+      l = l || [];
       // row 结构：[类型, 序号, 英文, 中文, 日文, 韩文]
       var langIdx = [3, 2, 4, 5][rule._lang];
       if (langIdx === undefined) langIdx = 3;
