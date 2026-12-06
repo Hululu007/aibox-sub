@@ -10,7 +10,7 @@
 */
 
 /*
- 轻之国度 (lightnovel.fun) 小说源 v1.2.0
+ 轻之国度 (lightnovel.fun) 小说源 v1.3.0
 
  站点架构取证：
    - 官方 App（魔王轻文学社区 0.5.17）内置 API 基址 https://api.lightnovel.fun
@@ -33,7 +33,7 @@
 var rule = {
   类型: '小说',
   title: '轻之国度',
-  version: '1.2.0',
+  version: '1.3.0',
   // host 必须是真正承载接口的域名：drpy 会用 urljoin(host, homeUrl/searchUrl/detailUrl)
   // 预拼这些地址，若写成 www 而请求走 api 就会拼出错误路径。
   // 抓包实测：所有接口都走网页转发前缀 /api/pc-proxy/，域名是 www。
@@ -242,45 +242,31 @@ var rule = {
 
   一级: async function (tid, pg, filter, extend) {
         var t = String(tid || 'hot');
+        // 站点分页从 0 开始
         var page = Math.max(0, (parseInt(pg) || 1) - 1);
-        var lim = 20;
 
-        // rank_scene 控制榜单窗口，rank_tag 控制内容维度。
-        // 全部走已抓包验证的 book-rank-list-v1。
-        var sceneMap = {
-            hot: 'daily_all',
-            recent: 'daily_all',
-            new: 'daily_all',
-            lightnovel: 'daily_all',
-            original: 'daily_all',
-            fanfic: 'daily_all'
+        // 探针实测：4 个分类各有专用 feed 接口，参数统一为
+        // {page:0, pageSize:20, page_size:20}，返回内容与网页完全一致。
+        var feeds = {
+            new: 'home-new-books-feed-v1',
+            lightnovel: 'home-lightnovel-feed-v1',
+            original: 'home-original-feed-v1',
+            fanfic: 'home-fanfic-feed-v1'
         };
-        var tagMap = {
-            hot: '',
-            recent: 'recent',
-            new: 'new',
-            lightnovel: 'lightnovel',
-            original: 'original',
-            fanfic: 'fanfic'
-        };
-        var body = {
-            rank_scene: sceneMap[t] || 'daily_all',
-            rank_tag: (tagMap[t] !== undefined ? tagMap[t] : t),
-            page: page,
-            page_size: lim,
-            pageSize: lim
-        };
-        var res = await rule._post('/api/bff/book-rank-list-v1', body);
-        var books = rule._books(res);
 
-        // rank_tag 不被识别时会返回空，此时退回不带 tag 的综合榜，
-        // 至少让分类页有内容可看。
-        if (!books.length && body.rank_tag) {
-            body.rank_tag = '';
-            res = await rule._post('/api/bff/book-rank-list-v1', body);
-            books = rule._books(res);
+        var res;
+        if (feeds[t]) {
+            res = await rule._post('/api/bff/' + feeds[t], {
+                page: page, pageSize: 20, page_size: 20
+            });
+        } else {
+            // 热度榜 / 最近更新都用综合榜单
+            res = await rule._post('/api/bff/book-rank-list-v1', {
+                rank_scene: 'daily_all',
+                page: page, page_size: 20, pageSize: 20
+            });
         }
-        return books;
+        return rule._books(res);
     },
 
   // ---------- 详情 + 目录 ----------
