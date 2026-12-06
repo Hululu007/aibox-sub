@@ -32,6 +32,9 @@ const out = path.resolve(arg('--out', 'dist'))
 const name = arg('--name', 'aibox-sub')
 const github = arg('--github', '')
 const gitee = arg('--gitee', '')
+// 源文件下载地址前缀。默认留空＝相对清单（官方推荐，适合全镜像）。
+// 国内环境建议显式传 Gitee 绝对地址，避免 App 用主地址（GitHub）拼接而超时。
+const base = arg('--base', '')
 
 const overridesPath = path.join(dir, 'overrides.json')
 let overrides = {}
@@ -49,7 +52,20 @@ for (const item of [...entries, ...libs]) {
   delete item.updatedAt
 }
 
-const manifest = buildAiboxManifest(entries, { baseUrl: '', name, libs })
+const manifest = buildAiboxManifest(entries, { baseUrl: base, name, libs })
+
+// 官方 extractVersion 用全局正则，会误抓到源码里诸如 need_version: 'false'
+// 这类字段。这里改为只从 var rule = { ... } 顶层读取 version。
+for (const site of manifest.sites) {
+  const full = path.join(dir, path.basename(decodeURIComponent(site.aibox.sourceUrl)))
+  if (!fs.existsSync(full)) continue
+  const code = fs.readFileSync(full, 'utf8')
+  const ruleAt = code.indexOf('var rule')
+  if (ruleAt < 0) continue
+  const head = code.slice(ruleAt, ruleAt + 2000)
+  const m = head.match(/\bversion\s*:\s*['"]([^'"]+)['"]/)
+  site.aibox.version = m ? m[1] : ''
+}
 
 // 把 overrides 里的分组补充到产物中（官方 buildAiboxManifest 已含 groupTag）
 const byCat = {}
@@ -69,7 +85,7 @@ fs.writeFileSync(path.join(out, 'aibox.json'), text, 'utf8')
 fs.writeFileSync(path.join(out, 'sub.json'), text, 'utf8')
 fs.writeFileSync(
   path.join(out, 'tvbox.json'),
-  `${JSON.stringify(buildTvboxManifest(entries, { baseUrl: '' }), null, 2)}\n`,
+  `${JSON.stringify(buildTvboxManifest(entries, { baseUrl: base }), null, 2)}\n`,
   'utf8',
 )
 fs.writeFileSync(path.join(out, '.gitattributes'), '* -text\n', 'utf8')
