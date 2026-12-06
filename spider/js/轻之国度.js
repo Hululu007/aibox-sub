@@ -5,8 +5,7 @@
   quickSearch: 0,
   lang: 'ds',
   '类型': '小说',
-  title: '轻之国度',
-  version: '2.0.3'
+  title: '轻之国度'
 })
 */
 
