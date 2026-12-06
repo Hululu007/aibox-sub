@@ -436,7 +436,7 @@ var rule = {
             if (src.indexOf('//') === 0) src = 'https:' + src;
             else if (src.charAt(0) === '/') src = 'https://www.lightnovel.fun' + src;
             var altM = attrs.match(/alt\s*=\s*["']([^"']*)["']/i);
-            var alt = altM ? altM[1] : '插图';
+            var alt = altM && altM[1] ? altM[1] : '插图';
             // 小说阅读器不渲染 Markdown 图片，输出为可直接复制的链接
             return '\n\n【' + alt + '】' + src + '\n\n';
         });
