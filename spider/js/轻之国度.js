@@ -31,23 +31,23 @@
 */
 
 var rule = {
-    类型: '小说',
-    title: '轻之国度',
-    version: '2.0.3',
-    host: 'https://www.lightnovel.fun',
-    _apiBase: 'https://www.lightnovel.fun/api/pc-proxy',
-    _appBase: 'https://api.lightnovel.fun/proxy',
+  类型: '小说',
+  title: '轻之国度',
+  version: '2.0.3',
+  host: 'https://www.lightnovel.fun',
+  _apiBase: 'https://www.lightnovel.fun/api/pc-proxy',
+  _appBase: 'https://api.lightnovel.fun/proxy',
 
-    homeUrl: '/api/bff/book-rank-list-v1',
-    url: '/api/bff/book-rank-list-v1',
-    class_name: '排行榜&最近更新&新书&轻小说&原创&同人',
-    class_url: 'hot&recent&new&lightnovel&original&fanfic',
-    searchUrl: '/api/bff/apk-search-result-v1',
-    searchable: 1,
-    quickSearch: 0,
-    filterable: 0,
+  homeUrl: '/api/bff/book-rank-list-v1',
+  url: '/api/bff/book-rank-list-v1',
+  class_name: '排行榜&最近更新&新书&轻小说&原创&同人',
+  class_url: 'hot&recent&new&lightnovel&original&fanfic',
+  searchUrl: '/api/bff/apk-search-result-v1',
+  searchable: 1,
+  quickSearch: 0,
+  filterable: 0,
 
-    headers: {
+  headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         'Referer': 'https://www.lightnovel.fun/',
         'Origin': 'https://www.lightnovel.fun',
@@ -55,7 +55,7 @@ var rule = {
         'Accept': 'application/json, text/plain, */*'
     },
 
-    more: {
+  more: {
         aibox: {
             setup: {
                 version: 2,
@@ -119,10 +119,10 @@ var rule = {
         }
     },
 
-    // ---------- 鉴权 ----------
+  // ---------- 鉴权 ----------
 
-    // 从 Cookie 字符串里解析 uid / security_key
-    _parseCookie: function (raw) {
+  // 从 Cookie 字符串里解析 uid / security_key
+  _parseCookie: function (raw) {
         var out = {};
         var s = String(raw || '');
         if (!s) return out;
@@ -133,15 +133,15 @@ var rule = {
         return out;
     },
 
-    // 统一还原 URL 编码（security_key 中的 %3A 即冒号，还原后形如 hex:编号:0）
-    _decode: function (v) {
+  // 统一还原 URL 编码（security_key 中的 %3A 即冒号，还原后形如 hex:编号:0）
+  _decode: function (v) {
         var s = String(v == null ? '' : v).trim();
         if (!s) return '';
         if (s.indexOf('%') >= 0) { try { s = decodeURIComponent(s); } catch (e) {} }
         return s;
     },
 
-    _auth: function () {
+  _auth: function () {
         var setup = rule.aiboxSetup || {};
         var parsed = rule._parseCookie(setup.cookie);
 
@@ -159,26 +159,26 @@ var rule = {
         return {uid: uid, key: key};
     },
 
-    _withAuth: function (body) {
+  _withAuth: function (body) {
         var a = rule._auth();
         if (a.key) body.security_key = a.key;
         if (a.uid) body.uid = /^\d+$/.test(a.uid) ? parseInt(a.uid) : a.uid;
         return body;
     },
 
-    _adminPreview: function (body) {
+  _adminPreview: function (body) {
         var setup = rule.aiboxSetup || {};
         if (setup.useAdminPreview === true && rule._auth().key) body.admin_preview = 1;
         return body;
     },
 
-    // 接口地址：网页转发 or App 直连
-    _base: function () {
+  // 接口地址：网页转发 or App 直连
+  _base: function () {
         var setup = rule.aiboxSetup || {};
         return setup.route === 'app' ? rule._appBase : rule._apiBase;
     },
 
-    _post: async function (path, body) {
+  _post: async function (path, body) {
         return await request(rule._base() + path, {
             method: 'POST',
             headers: rule.headers,
@@ -186,13 +186,13 @@ var rule = {
         });
     },
 
-    预处理: async function (env) {
+  预处理: async function (env) {
         var setup = (env && env.aibox && env.aibox.setup) || {};
         rule.aiboxSetup = setup;
         rule._authCache = null;
     },
 
-    action: async function (action, value) {
+  action: async function (action, value) {
         if (action !== 'aibox.setup.validate') return {ok: false, message: '未知动作'};
         var setup = {};
         try { setup = JSON.parse(value || '{}'); } catch (e) { setup = {}; }
@@ -217,9 +217,9 @@ var rule = {
         return {ok: true};
     },
 
-    // ---------- 列表 ----------
+  // ---------- 列表 ----------
 
-    一级: async function (tid, pg, filter, extend) {
+  一级: async function (tid, pg, filter, extend) {
         var t = String(tid || 'hot');
         var page = parseInt(pg) || 1;
         var feedMap = {
@@ -241,9 +241,9 @@ var rule = {
         return rule._books(res);
     },
 
-    // ---------- 详情 + 目录 ----------
+  // ---------- 详情 + 目录 ----------
 
-    二级: async function () {
+  二级: async function () {
         var bookId = String(this.input).replace(/^book_/, '');
         var res = await rule._post('/api/new-content-read/get-book-detail',
             rule._withAuth({book_id: parseInt(bookId), page: 1, pageSize: 20}));
@@ -307,9 +307,9 @@ var rule = {
         };
     },
 
-    // ---------- 搜索 ----------
+  // ---------- 搜索 ----------
 
-    搜索: async function (wd, pg, filter, extend) {
+  搜索: async function (wd, pg, filter, extend) {
         var kw = String(wd || this.KEY || '').trim();
         var res = await rule._post(rule.searchUrl, {
             q: kw,
@@ -324,9 +324,9 @@ var rule = {
         return rule._books(res);
     },
 
-    // ---------- 正文 ----------
+  // ---------- 正文 ----------
 
-    lazy: async function (flag, id) {
+  lazy: async function (flag, id) {
         var m = String(id).match(/^chapter_(\d+)_(\d+)$/);
         if (!m) return {parse: 0, url: id};
         var bookId = m[1], chapterId = m[2];
@@ -372,31 +372,31 @@ var rule = {
         };
     },
 
-    play_parse: true,
-    play_json: [],
+  play_parse: true,
+  play_json: [],
 
-    // ---------- 工具 ----------
+  // ---------- 工具 ----------
 
-    _parse: function (res) {
+  _parse: function (res) {
         try { return (typeof res === 'string') ? JSON.parse(res) : res; } catch (e) { return null; }
     },
-    _data: function (res) {
+  _data: function (res) {
         var o = rule._parse(res);
         return (o && o.data) ? o.data : {};
     },
-    _list: function (res) {
+  _list: function (res) {
         var d = rule._data(res);
         var arr = d.list || d.items || d.records || d.volumes || d.chapters || [];
         if (!Array.isArray(arr) && Array.isArray(res)) arr = res;
         return Array.isArray(arr) ? arr : [];
     },
-    _total: function (res) {
+  _total: function (res) {
         var d = rule._data(res);
         if (typeof d.total === 'number') return d.total;
         if (d.pagination && typeof d.pagination.total === 'number') return d.pagination.total;
         return 0;
     },
-    _books: function (res) {
+  _books: function (res) {
         var arr = rule._list(res);
         var out = [];
         for (var i = 0; i < arr.length; i++) {
@@ -416,10 +416,10 @@ var rule = {
         }
         return out;
     },
-    _clean: function (s) {
+  _clean: function (s) {
         return String(s == null ? '' : s).replace(/[#$]/g, ' ').trim();
     },
-    _strip: function (s) {
+  _strip: function (s) {
         return String(s == null ? '' : s)
             .replace(/<br\s*\/?>/gi, '\n')
             .replace(/<[^>]+>/g, '')
