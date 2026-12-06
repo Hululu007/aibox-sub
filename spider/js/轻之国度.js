@@ -10,7 +10,7 @@
 */
 
 /*
- 轻之国度 (lightnovel.fun) 小说源 v2.1.0
+ 轻之国度 (lightnovel.fun) 小说源 v0.0.1
 
  站点架构取证：
    - 官方 App（魔王轻文学社区 0.5.17）内置 API 基址 https://api.lightnovel.fun
@@ -33,10 +33,13 @@
 var rule = {
   类型: '小说',
   title: '轻之国度',
-  version: '2.1.0',
+  version: '0.0.1',
   host: 'https://www.lightnovel.fun',
-  _apiBase: 'https://www.lightnovel.fun/api/pc-proxy',
-  _appBase: 'https://api.lightnovel.fun/proxy',
+  // APK 取证：App 直接用 https://api.lightnovel.fun 拼接 /api/... 路径，
+  // 源码里不存在 pc-proxy 前缀（0 次出现）。因此默认线路改为 api 直连，
+  // 网页代理作为备用。
+  _apiBase: 'https://api.lightnovel.fun',
+  _webBase: 'https://www.lightnovel.fun/api/pc-proxy',
 
   homeUrl: '/api/bff/book-rank-list-v1',
   url: '/api/bff/book-rank-list-v1',
@@ -102,12 +105,12 @@ var rule = {
                         type: 'select',
                         label: '接口线路',
                         section: 'advanced',
-                        default: 'web',
+                        default: 'api',
                         options: [
-                            {label: '网页转发（默认）', value: 'web'},
-                            {label: 'App 直连', value: 'app'}
+                            {label: 'App 直连（推荐）', value: 'api'},
+                            {label: '网页转发（备用）', value: 'web'}
                         ],
-                        description: '网页线路失败时可切换 App 直连。'
+                        description: '默认走 api.lightnovel.fun；失败时可切换网页转发。'
                     },
                     {
                         key: 'useAdminPreview',
@@ -182,7 +185,7 @@ var rule = {
   // 接口地址：网页转发 or App 直连
   _base: function () {
         var setup = rule.aiboxSetup || {};
-        return setup.route === 'app' ? rule._appBase : rule._apiBase;
+        return setup.route === 'web' ? rule._webBase : rule._apiBase;
     },
 
   _post: async function (path, body) {
