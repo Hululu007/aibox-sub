@@ -6,12 +6,12 @@
   lang: 'ds',
   '类型': '小说',
   title: '轻之国度',
-  version: '2.0.1'
+  version: '2.0.2'
 })
 */
 
 /*
- 轻之国度 (lightnovel.fun) 小说源 v2.0.1
+ 轻之国度 (lightnovel.fun) 小说源 v2.0.2
 
  站点架构取证：
    - 官方 App（魔王轻文学社区 0.5.17）内置 API 基址 https://api.lightnovel.fun
@@ -34,7 +34,7 @@
 var rule = {
     类型: '小说',
     title: '轻之国度',
-    version: '2.0.1',
+    version: '2.0.2',
 
     // 默认走网页代理前缀；App 线路在预处理中按配置覆盖
     host: 'https://www.lightnovel.fun',
@@ -92,14 +92,7 @@ var rule = {
                         placeholder: '粘贴 lk_security_key 的值',
                         description: '支持原始值或 URL 编码值（%3A 会自动还原）。'
                     },
-                    {
-                        key: 'cookie',
-                        type: 'cookie',
-                        label: '登录凭证（自动回填）',
-                        section: 'account',
-                        fullWidth: true,
-                        description: '点击上方「登录 / 验证」自动获取；也可粘贴完整 Cookie 字符串。'
-                    },
+
                     {
                         key: 'route',
                         type: 'select',
@@ -121,16 +114,10 @@ var rule = {
                         description: '按账号权限请求完整目录；无权限时自动回退。'
                     }
                 ],
-                webLogin: {
-                    label: '登录 / 验证',
-                    url: 'https://www.lightnovel.fun/cn/me',
-                    allowedHosts: ['www.lightnovel.fun', 'lightnovel.fun', 'challenges.cloudflare.com'],
-                    cookieDomains: ['lightnovel.fun'],
-                    cookieNames: ['lk_security_key', 'security_key', 'lk_uid'],
-                    requiredCookies: ['lk_security_key'],
-                    successUrlPatterns: ['/cn/me', '/user'],
-                    resultKey: 'cookie'
-                }
+                // 该站登录态保存在 App 本地 lk_auth_session_v1.json，并经
+                // /api/bff/auth-session-v1 下发，不写任何 Cookie；因此这里不声明
+                // webLogin，避免客户端一直提示「尚未取得 Cookie」。
+                // 需要凭证时请在 UID / Security Key 两个输入框直接填写。
             }
         }
     },
@@ -220,17 +207,26 @@ var rule = {
 
         if (!a.key) return {ok: false, message: '请填写 Security Key 或完成登录'};
 
+        // 校验请求必须带上本次提交的凭证：_withAuth 读取的是 rule.aiboxSetup，
+        // 因此到请求发出前都不能复原它。
         try {
+            var body = {book_id: 0};
+            body.security_key = a.key;
+            if (a.uid) body.uid = /^\d+$/.test(a.uid) ? parseInt(a.uid) : a.uid;
+            rule.aiboxSetup = setup;
+
             var res = await request(rule._base() + '/api/bff/reader-bootstrap-v1', {
                 method: 'POST',
                 headers: rule.headers,
-                body: JSON.stringify(rule._withAuth({book_id: 0}))
+                body: JSON.stringify(body)
             });
             var j = rule._parse(res);
             if (j && (j.code === 0 || j.data)) return {ok: true};
             return {ok: false, message: '凭证验证失败，请重新登录'};
         } catch (e) {
             return {ok: false, message: '网络不可达或线路错误，请尝试切换接口线路'};
+        } finally {
+            rule.aiboxSetup = prev;
         }
     },
 
