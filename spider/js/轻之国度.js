@@ -6,12 +6,12 @@
   lang: 'ds',
   '类型': '小说',
   title: '轻之国度',
-  version: '2.0.2'
+  version: '2.0.3'
 })
 */
 
 /*
- 轻之国度 (lightnovel.fun) 小说源 v2.0.2
+ 轻之国度 (lightnovel.fun) 小说源 v2.0.3
 
  站点架构取证：
    - 官方 App（魔王轻文学社区 0.5.17）内置 API 基址 https://api.lightnovel.fun
@@ -34,7 +34,7 @@
 var rule = {
     类型: '小说',
     title: '轻之国度',
-    version: '2.0.2',
+    version: '2.0.3',
 
     // 默认走网页代理前缀；App 线路在预处理中按配置覆盖
     host: 'https://www.lightnovel.fun',
@@ -205,29 +205,19 @@ var rule = {
         var a = rule._auth();
         rule.aiboxSetup = prev;
 
-        if (!a.key) return {ok: false, message: '请填写 Security Key 或完成登录'};
-
-        // 校验请求必须带上本次提交的凭证：_withAuth 读取的是 rule.aiboxSetup，
-        // 因此到请求发出前都不能复原它。
-        try {
-            var body = {book_id: 0};
-            body.security_key = a.key;
-            if (a.uid) body.uid = /^\d+$/.test(a.uid) ? parseInt(a.uid) : a.uid;
-            rule.aiboxSetup = setup;
-
-            var res = await request(rule._base() + '/api/bff/reader-bootstrap-v1', {
-                method: 'POST',
-                headers: rule.headers,
-                body: JSON.stringify(body)
-            });
-            var j = rule._parse(res);
-            if (j && (j.code === 0 || j.data)) return {ok: true};
-            return {ok: false, message: '凭证验证失败，请重新登录'};
-        } catch (e) {
-            return {ok: false, message: '网络不可达或线路错误，请尝试切换接口线路'};
-        } finally {
-            rule.aiboxSetup = prev;
+        // 只做本地格式校验：security_key 形如 <hex>:<uid>:<n>，或至少足够长。
+        // 不做远端验证——服务端的 bootstrap 接口会在多种正常状态下返回
+        // 非 code:0（例如 book_id=0 无对应书籍），据此阻断保存会误伤。
+        if (!a.key) {
+            return {ok: false, message: '请填写 Security Key（或 uid + security_key 整段 Cookie）'};
         }
+        if (a.key.length < 16) {
+            return {ok: false, message: 'Security Key 长度不足，请检查是否复制完整'};
+        }
+        if (a.uid && !/^\d+$/.test(a.uid)) {
+            return {ok: false, message: 'UID 应为纯数字'};
+        }
+        return {ok: true};
     },
 
     // ---------- 列表 ----------
