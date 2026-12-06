@@ -1,5 +1,5 @@
 /**
- * 艾莫图书馆 · 少女前线全系列剧情
+ * 艾莫图书馆书库
  * 数据来源：elmolibrary.com 静态数据
  *  - 书单：首页 boot-*.js 内联三段 —— TL.lib(少前1/2) + NC_LIB(云图计划) + RC_LIB(逆向坍塌)，共 408 本
  *  - 正文：/data/b/<bookId>.js 的 TL.book({...})，ch[].l 为四语对照数组
@@ -7,8 +7,8 @@
  */
 var rule = {
   类型: '小说',
-  title: '少女前线剧情',
-  version: '1.4.0',
+  title: '艾莫图书馆书库',
+  version: '1.5.0',
   host: 'https://elmolibrary.com',
   url: '/data/b/fyid.js',
   play_parse: true,
@@ -337,7 +337,7 @@ var rule = {
       vod_name: title,
       vod_pic: '',
       vod_remarks: chapters.length + '章',
-      vod_content: '艾莫图书馆 · 少女前线剧情档案（共 ' + chapters.length + ' 章）',
+      vod_content: '艾莫图书馆 · 全系列剧情档案（共 ' + chapters.length + ' 章）',
       vod_play_from: '剧情',
       vod_play_url: urls.join('#')
     };
