@@ -34,8 +34,6 @@ var rule = {
     类型: '小说',
     title: '轻之国度',
     version: '2.0.3',
-
-    // 默认走网页代理前缀；App 线路在预处理中按配置覆盖
     host: 'https://www.lightnovel.fun',
     _apiBase: 'https://www.lightnovel.fun/api/pc-proxy',
     _appBase: 'https://api.lightnovel.fun/proxy',
