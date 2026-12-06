@@ -590,9 +590,9 @@
         "displayName": "番茄小说",
         "sort": 36,
         "enabled": true,
-        "sha256": "27db69cfca8b371957fc385be8aa9a819a27a5019e2ac9b2d07895ae4fe5a84c",
-        "size": 18351,
-        "version": "",
+        "sha256": "a51dea457a01c3cda78b51425777b8512c5f40a66af232cab94de8bfc5788ec5",
+        "size": 44288,
+        "version": "1.2.1",
         "updatedAt": ""
       }
     },
