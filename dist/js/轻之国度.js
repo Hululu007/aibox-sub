@@ -10,7 +10,7 @@
 */
 
 /*
- 轻之国度 (lightnovel.fun) 小说源 v1.3.0
+ 轻之国度 (lightnovel.fun) 小说源 v1.4.0
 
  站点架构取证：
    - 官方 App（魔王轻文学社区 0.5.17）内置 API 基址 https://api.lightnovel.fun
@@ -33,7 +33,7 @@
 var rule = {
   类型: '小说',
   title: '轻之国度',
-  version: '1.3.0',
+  version: '1.4.0',
   // host 必须是真正承载接口的域名：drpy 会用 urljoin(host, homeUrl/searchUrl/detailUrl)
   // 预拼这些地址，若写成 www 而请求走 api 就会拼出错误路径。
   // 抓包实测：所有接口都走网页转发前缀 /api/pc-proxy/，域名是 www。
@@ -406,26 +406,46 @@ var rule = {
         return out;
     },
 
-  // HTML 转 Markdown：保留文字段落，并把 <img> 变成 Markdown 图片语法，
-  // 使阅读器能加载插图。图片经 proxy_rule 代理以携带 Referer。
+  // HTML 转正文：把 <img> 变成 AIBOX 阅读器识别的 @@IMG:宽x高@@URL@@ 标记。
+  // 这是番茄小说源验证过的格式，阅读器会真正渲染图片。
   _htmlToMarkdown: function (html) {
         var s = String(html || '');
 
-        // 站内图片改为本源代理地址，避免 App 直连被防盗链拦截
-        s = s.replace(/<img([^>]*)>/gi, function (all, attrs) {
-            var m = attrs.match(/src\s*=\s*["']([^"']+)["']/i);
-            if (!m) return '';
-            var src = m[1]
+        // 删除装饰性内容
+        s = s.replace(/<!--[\s\S]*?-->/g, '');
+        s = s.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
+        s = s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+
+        // 把 img 标签转换为 @@IMG@@ 标记，并保护起来
+        var holders = [];
+        s = s.replace(/<img\b([^>]*)>/gi, function (all, attrs) {
+            var sm = attrs.match(/\bsrc\s*=\s*["']([^"']+)["']/i);
+            if (!sm) return '';
+            var src = sm[1]
                 .replace(/&amp;/g, '&')
-                .replace(/&quot;/g, '"');
-            // 相对地址补全
+                .replace(/&quot;/g, '"')
+                .replace(/&#39;/g, "'")
+                .trim();
+            if (!src) return '';
             if (src.indexOf('//') === 0) src = 'https:' + src;
             else if (src.charAt(0) === '/') src = 'https://www.lightnovel.fun' + src;
-            var altM = attrs.match(/alt\s*=\s*["']([^"']*)["']/i);
-            var alt = altM && altM[1] ? altM[1] : '插图';
-            // 小说阅读器不渲染 Markdown 图片，输出为可直接复制的链接
-            return '\n\n【' + alt + '】' + src + '\n\n';
+            if (!/^https?:\/\//i.test(src)) return '';
+
+            var w = (attrs.match(/\b(?:img-width|width)\s*=\s*["']?(\d+)/i) || [])[1] || '0';
+            var h = (attrs.match(/\b(?:img-height|height)\s*=\s*["']?(\d+)/i) || [])[1] || '0';
+
+            var marker = '@@IMG:' + w + 'x' + h + '@@' + src + '@@';
+            holders.push(marker);
+            return '\n@@HOLD' + (holders.length - 1) + '@@\n';
         });
+
+        // 图注：站点 <figcaption> 或 class 含 caption/desc 的元素
+        s = s.replace(/<(figcaption|p|div)\b[^>]*class\s*=\s*["'][^"']*(?:caption|desc|pictureDesc)[^"']*["'][^>]*>([\s\S]*?)<\/\1>/gi,
+            function (all, tag, inner) {
+                var cap = String(inner).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')
+                    .replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+                return cap ? '\n@@CAP@@' + cap + '@@\n' : '';
+            });
 
         s = s
             .replace(/<br\s*\/?>/gi, '\n')
@@ -438,7 +458,11 @@ var rule = {
             .replace(/&quot;/g, '"')
             .replace(/&#39;/g, "'");
 
-        // 连续空行压缩，但保留图片前后的换行
+        // 还原图片标记
+        for (var i = 0; i < holders.length; i++) {
+            s = s.split('@@HOLD' + i + '@@').join(holders[i]);
+        }
+
         s = s.replace(/\n{3,}/g, '\n\n');
         return s.trim();
     },
