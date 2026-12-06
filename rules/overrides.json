@@ -1,0 +1,266 @@
+{
+  "CainFun.js": {
+    "category": "video",
+    "groupTag": "动漫",
+    "displayName": "CainFun",
+    "enabled": true
+  },
+  "Hanime1.js": {
+    "category": "video",
+    "groupTag": "动漫",
+    "displayName": "Hanime1",
+    "enabled": true
+  },
+  "girlgril动漫.js": {
+    "category": "video",
+    "groupTag": "动漫",
+    "displayName": "girlgril动漫",
+    "enabled": true
+  },
+  "七色番.js": {
+    "category": "video",
+    "groupTag": "动漫",
+    "displayName": "七色番",
+    "enabled": true
+  },
+  "动漫共和国.js": {
+    "category": "video",
+    "groupTag": "动漫",
+    "displayName": "动漫共和国",
+    "enabled": true
+  },
+  "动漫巴士.js": {
+    "category": "video",
+    "groupTag": "动漫",
+    "displayName": "动漫巴士",
+    "enabled": true
+  },
+  "吐槽.js": {
+    "category": "video",
+    "groupTag": "动漫",
+    "displayName": "吐槽",
+    "enabled": true
+  },
+  "喵物次元.js": {
+    "category": "video",
+    "groupTag": "动漫",
+    "displayName": "喵物次元",
+    "enabled": true
+  },
+  "囧次元APP.js": {
+    "category": "video",
+    "groupTag": "动漫",
+    "displayName": "囧次元APP",
+    "enabled": true
+  },
+  "打驴动漫·Q.js": {
+    "category": "video",
+    "groupTag": "动漫",
+    "displayName": "打驴动漫·Q",
+    "enabled": true
+  },
+  "橘子动漫.js": {
+    "category": "video",
+    "groupTag": "动漫",
+    "displayName": "橘子动漫",
+    "enabled": true
+  },
+  "次元城APP.js": {
+    "category": "video",
+    "groupTag": "动漫",
+    "displayName": "次元城APP",
+    "enabled": true
+  },
+  "漫闪.js": {
+    "category": "video",
+    "groupTag": "动漫",
+    "displayName": "漫闪",
+    "enabled": true
+  },
+  "稀饭动漫.js": {
+    "category": "video",
+    "groupTag": "动漫",
+    "displayName": "稀饭动漫",
+    "enabled": true
+  },
+  "蜜柑计划.js": {
+    "category": "video",
+    "groupTag": "动漫",
+    "displayName": "蜜柑计划",
+    "enabled": true
+  },
+  "路漫漫.js": {
+    "category": "video",
+    "groupTag": "动漫",
+    "displayName": "路漫漫",
+    "enabled": true
+  },
+  "青空次元.js": {
+    "category": "video",
+    "groupTag": "动漫",
+    "displayName": "青空次元",
+    "enabled": true
+  },
+  "808影院.js": {
+    "category": "video",
+    "groupTag": "影视",
+    "displayName": "808影院",
+    "enabled": true
+  },
+  "一起看影院.js": {
+    "category": "video",
+    "groupTag": "影视",
+    "displayName": "一起看影院",
+    "enabled": true
+  },
+  "好米影院.js": {
+    "category": "video",
+    "groupTag": "影视",
+    "displayName": "好米影院",
+    "enabled": true
+  },
+  "懂片帝.js": {
+    "category": "video",
+    "groupTag": "影视",
+    "displayName": "懂片帝",
+    "enabled": true
+  },
+  "Animoe.js": {
+    "category": "video",
+    "groupTag": "",
+    "displayName": "Animoe",
+    "enabled": true
+  },
+  "厂长影视.js": {
+    "category": "video",
+    "groupTag": "",
+    "displayName": "厂长影视",
+    "enabled": true
+  },
+  "次元城.js": {
+    "category": "video",
+    "groupTag": "",
+    "displayName": "次元城",
+    "enabled": true
+  },
+  "七星七猫好看短剧.js": {
+    "category": "video",
+    "groupTag": "短剧",
+    "displayName": "七星七猫好看短剧",
+    "enabled": true
+  },
+  "七猫短剧.js": {
+    "category": "video",
+    "groupTag": "短剧",
+    "displayName": "七猫短剧",
+    "enabled": true
+  },
+  "轻小说文库.js": {
+    "category": "novel",
+    "groupTag": "小说",
+    "displayName": "轻小说文库",
+    "enabled": true
+  },
+  "owllook小说.js": {
+    "category": "novel",
+    "groupTag": "",
+    "displayName": "owllook小说",
+    "enabled": true
+  },
+  "小说阅读网.js": {
+    "category": "novel",
+    "groupTag": "",
+    "displayName": "小说阅读网",
+    "enabled": true
+  },
+  "番茄小说.js": {
+    "category": "novel",
+    "groupTag": "",
+    "displayName": "番茄小说",
+    "enabled": true
+  },
+  "笔趣阁2345.js": {
+    "category": "novel",
+    "groupTag": "",
+    "displayName": "笔趣阁2345",
+    "enabled": true
+  },
+  "轻之国度.js": {
+    "category": "novel",
+    "groupTag": "",
+    "displayName": "轻之国度",
+    "enabled": true
+  },
+  "漫蛙漫画.js": {
+    "category": "comic",
+    "groupTag": "",
+    "displayName": "漫蛙漫画",
+    "enabled": true
+  },
+  "Goda.js": {
+    "category": "comic",
+    "groupTag": "漫画",
+    "displayName": "Goda",
+    "enabled": true
+  },
+  "MYCOMIC.js": {
+    "category": "comic",
+    "groupTag": "漫画",
+    "displayName": "MYCOMIC",
+    "enabled": true
+  },
+  "动漫啦.js": {
+    "category": "comic",
+    "groupTag": "漫画",
+    "displayName": "动漫啦",
+    "enabled": true
+  },
+  "包子漫画.js": {
+    "category": "comic",
+    "groupTag": "漫画",
+    "displayName": "包子漫画",
+    "enabled": true
+  },
+  "奇漫屋.js": {
+    "category": "comic",
+    "groupTag": "漫画",
+    "displayName": "奇漫屋",
+    "enabled": true
+  },
+  "奇漫屋¹.js": {
+    "category": "comic",
+    "groupTag": "漫画",
+    "displayName": "奇漫屋¹",
+    "enabled": true
+  },
+  "如漫画.js": {
+    "category": "comic",
+    "groupTag": "漫画",
+    "displayName": "如漫画",
+    "enabled": true
+  },
+  "拷贝.js": {
+    "category": "comic",
+    "groupTag": "漫画",
+    "displayName": "拷贝",
+    "enabled": true
+  },
+  "栗子漫画.js": {
+    "category": "comic",
+    "groupTag": "漫画",
+    "displayName": "栗子漫画",
+    "enabled": true
+  },
+  "漫拾光.js": {
+    "category": "comic",
+    "groupTag": "漫画",
+    "displayName": "漫拾光",
+    "enabled": true
+  },
+  "漫画大全.js": {
+    "category": "comic",
+    "groupTag": "漫画",
+    "displayName": "漫画大全",
+    "enabled": true
+  }
+}

@@ -41,7 +41,7 @@ jobs:
 
       - name: 生成清单
         run: |
-          node tools/build-manifest.mjs \
+          node tools/build-with-overrides.mjs \
             --dir rules --out dist \
             --name "$SUB_NAME" \
             --github "${{ github.repository }}@${{ github.ref_name }}" \

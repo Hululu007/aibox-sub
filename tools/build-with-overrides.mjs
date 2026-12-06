@@ -1,0 +1,84 @@
+#!/usr/bin/env node
+/**
+ * rules/overrides.json 支持版清单构建器。
+ *
+ * 官方 build-manifest.mjs 只按文件名推断分类（[书]/[画]），而本项目要求保留
+ * 源文件原名（否则 App 会把已有源当成新增）。因此这里直接调用官方导出的
+ * collectRules() + buildAiboxManifest()，把 overrides.json 里的 category、
+ * groupTag、displayName 注入进去，其余行为与官方完全一致。
+ *
+ * overrides.json 格式（键为 rules/ 下的文件名）：
+ *   {
+ *     "轻之国度.js": { "category": "novel", "groupTag": "书", "displayName": "轻之国度" }
+ *   }
+ */
+import crypto from 'node:crypto'
+import fs from 'node:fs'
+import path from 'node:path'
+import process from 'node:process'
+import {
+  collectRules,
+  buildAiboxManifest,
+  buildTvboxManifest,
+} from './build-manifest.mjs'
+
+function arg(name, fallback = '') {
+  const i = process.argv.indexOf(name)
+  return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback
+}
+
+const dir = path.resolve(arg('--dir', 'rules'))
+const out = path.resolve(arg('--out', 'dist'))
+const name = arg('--name', 'aibox-sub')
+const github = arg('--github', '')
+const gitee = arg('--gitee', '')
+
+const overridesPath = path.join(dir, 'overrides.json')
+let overrides = {}
+if (fs.existsSync(overridesPath)) {
+  overrides = JSON.parse(fs.readFileSync(overridesPath, 'utf8'))
+  console.log(`读取 overrides: ${Object.keys(overrides).length} 条`)
+} else {
+  console.log('未找到 overrides.json，按文件名推断分类')
+}
+
+const { entries, libs, skipped, warnings } = collectRules(dir, { overrides, useGit: false })
+
+// updatedAt 取文件 mtime，保证每次构建稳定
+for (const item of [...entries, ...libs]) {
+  delete item.updatedAt
+}
+
+const manifest = buildAiboxManifest(entries, { baseUrl: '', name, libs })
+
+// 把 overrides 里的分组补充到产物中（官方 buildAiboxManifest 已含 groupTag）
+const byCat = {}
+for (const s of manifest.sites) byCat[s.aibox.category] = (byCat[s.aibox.category] || 0) + 1
+
+fs.mkdirSync(path.join(out, 'js'), { recursive: true })
+// 清理旧文件，避免删除规则后残留
+for (const f of fs.readdirSync(path.join(out, 'js'))) {
+  if (f.toLowerCase().endsWith('.js')) fs.rmSync(path.join(out, 'js', f))
+}
+for (const item of [...entries, ...libs]) {
+  fs.copyFileSync(path.join(dir, item.filename), path.join(out, 'js', item.filename))
+}
+
+const text = `${JSON.stringify(manifest, null, 2)}\n`
+fs.writeFileSync(path.join(out, 'aibox.json'), text, 'utf8')
+fs.writeFileSync(path.join(out, 'sub.json'), text, 'utf8')
+fs.writeFileSync(
+  path.join(out, 'tvbox.json'),
+  `${JSON.stringify(buildTvboxManifest(entries, { baseUrl: '' }), null, 2)}\n`,
+  'utf8',
+)
+fs.writeFileSync(path.join(out, '.gitattributes'), '* -text\n', 'utf8')
+// 规则目录里的 overrides.json 不是规则，不要发布
+fs.rmSync(path.join(out, 'js', 'overrides.json'), { force: true })
+
+console.log(`规则 ${entries.length} 条，依赖库 ${libs.length} 个`)
+console.log('分类: ' + JSON.stringify(byCat))
+for (const s of skipped) console.log('  跳过 ' + s)
+for (const w of warnings) console.log('  ⚠ ' + w)
+if (github) console.log(`\n订阅地址：https://raw.githubusercontent.com/${github.replace('@', '/')}/dist/aibox.json`)
+if (gitee) console.log(`Gitee 地址：https://gitee.com/${gitee.split('@')[0]}/raw/${gitee.split('@')[1] || 'main'}/dist/aibox.json`)
