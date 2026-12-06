@@ -409,8 +409,8 @@
       "aibox": {
         "sourceUrl": "js/%E5%B0%91%E5%A5%B3%E5%89%8D%E7%BA%BF%E5%89%A7%E6%83%85.js",
         "sourceRef": "spider/js/少女前线剧情.js",
-        "category": "video",
-        "groupTag": "",
+        "category": "novel",
+        "groupTag": "书",
         "displayName": "少女前线剧情",
         "sort": 25,
         "enabled": true,
