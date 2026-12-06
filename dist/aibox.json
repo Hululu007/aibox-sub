@@ -1,0 +1,713 @@
+{
+  "aiboxManifest": 2,
+  "name": "aibox-sub",
+  "updatedAt": "2026-12-06T09:27:56.876Z",
+  "libs": [],
+  "sites": [
+    {
+      "title": "808影院",
+      "aibox": {
+        "sourceUrl": "js/808%E5%BD%B1%E9%99%A2%5B%E5%BD%B1%E8%A7%86%5D.js",
+        "sourceRef": "spider/js/808影院[影视].js",
+        "category": "video",
+        "groupTag": "影视",
+        "displayName": "808影院",
+        "sort": 0,
+        "enabled": true,
+        "sha256": "d8a1ae428772bfdb29f42c3d97e883c11274ac9aaf10c5a58bc6f36398364e3e",
+        "size": 26244,
+        "version": "",
+        "updatedAt": "2026-12-06T09:27:56.867Z"
+      }
+    },
+    {
+      "title": "Animoe",
+      "aibox": {
+        "sourceUrl": "js/Animoe.js",
+        "sourceRef": "spider/js/Animoe.js",
+        "category": "video",
+        "groupTag": "",
+        "displayName": "Animoe",
+        "sort": 1,
+        "enabled": true,
+        "sha256": "2ee3cfb4efcc2e532c64ff8b70312ab17f07f8cef27e3b444d5c063e23e5b3fa",
+        "size": 15924,
+        "version": "",
+        "updatedAt": "2026-12-06T09:27:56.860Z"
+      }
+    },
+    {
+      "title": "CainFun",
+      "aibox": {
+        "sourceUrl": "js/CainFun%5B%E5%8A%A8%E6%BC%AB%5D.js",
+        "sourceRef": "spider/js/CainFun[动漫].js",
+        "category": "video",
+        "groupTag": "动漫",
+        "displayName": "CainFun",
+        "sort": 2,
+        "enabled": true,
+        "sha256": "71e5a05fdbe303c3ebd8e49c597fe02e3bfe697c7b6e87557ff05db036f95248",
+        "size": 18612,
+        "version": "1.0.2",
+        "updatedAt": "2026-12-06T09:27:56.862Z"
+      }
+    },
+    {
+      "title": "Goda",
+      "aibox": {
+        "sourceUrl": "js/Goda%5B%E7%94%BB%5D.js",
+        "sourceRef": "spider/js/Goda[画].js",
+        "category": "comic",
+        "groupTag": "画",
+        "displayName": "Goda",
+        "sort": 3,
+        "enabled": true,
+        "sha256": "9b3503774d3a4fff54c380dec908e65ccc33d03a97fe532f8b454c18a8eca9ef",
+        "size": 27894,
+        "version": "1.0.2",
+        "updatedAt": "2026-12-06T09:27:56.870Z"
+      }
+    },
+    {
+      "title": "Hanime1",
+      "aibox": {
+        "sourceUrl": "js/Hanime1%5B%E5%8A%A8%E6%BC%AB%5D.js",
+        "sourceRef": "spider/js/Hanime1[动漫].js",
+        "category": "video",
+        "groupTag": "动漫",
+        "displayName": "Hanime1",
+        "sort": 4,
+        "enabled": true,
+        "sha256": "40eabe304989e647d7e94f5dd5228342259841370c9207c38a6c2d385db5d242",
+        "size": 18775,
+        "version": "1.0.0",
+        "updatedAt": "2026-12-06T09:27:56.863Z"
+      }
+    },
+    {
+      "title": "MYCOMIC",
+      "aibox": {
+        "sourceUrl": "js/MYCOMIC%5B%E7%94%BB%5D.js",
+        "sourceRef": "spider/js/MYCOMIC[画].js",
+        "category": "comic",
+        "groupTag": "画",
+        "displayName": "MYCOMIC",
+        "sort": 5,
+        "enabled": true,
+        "sha256": "9ad737fd68a8c27c952737f293f4f49ebbbbfea930d127106602f42ce15980bb",
+        "size": 14474,
+        "version": "1.0.1",
+        "updatedAt": "2026-12-06T09:27:56.870Z"
+      }
+    },
+    {
+      "title": "girlgril动漫",
+      "aibox": {
+        "sourceUrl": "js/girlgril%E5%8A%A8%E6%BC%AB%5B%E5%8A%A8%E6%BC%AB%5D.js",
+        "sourceRef": "spider/js/girlgril动漫[动漫].js",
+        "category": "video",
+        "groupTag": "动漫",
+        "displayName": "girlgril动漫",
+        "sort": 6,
+        "enabled": true,
+        "sha256": "ee91082196bd884e6b2abff0eece09f55aff970df0ae0786a14c612553ed2ebd",
+        "size": 22764,
+        "version": "",
+        "updatedAt": "2026-12-06T09:27:56.863Z"
+      }
+    },
+    {
+      "title": "owllook小说",
+      "aibox": {
+        "sourceUrl": "js/owllook%E5%B0%8F%E8%AF%B4%5B%E4%B9%A6%5D.js",
+        "sourceRef": "spider/js/owllook小说[书].js",
+        "category": "novel",
+        "groupTag": "书",
+        "displayName": "owllook小说",
+        "sort": 7,
+        "enabled": true,
+        "sha256": "52365ef15f31ee1d95a65383244023dc8ec10e943ca71bf0cfc9458ed5d33e1e",
+        "size": 10645,
+        "version": "",
+        "updatedAt": "2026-12-06T09:27:56.869Z"
+      }
+    },
+    {
+      "title": "一起看影院",
+      "aibox": {
+        "sourceUrl": "js/%E4%B8%80%E8%B5%B7%E7%9C%8B%E5%BD%B1%E9%99%A2%5B%E5%BD%B1%E8%A7%86%5D.js",
+        "sourceRef": "spider/js/一起看影院[影视].js",
+        "category": "video",
+        "groupTag": "影视",
+        "displayName": "一起看影院",
+        "sort": 8,
+        "enabled": true,
+        "sha256": "a969a5f454043abb71fa47bb7cb1a260f4fbce0f2dbd8a69e09ca7cb8cd4b22a",
+        "size": 12070,
+        "version": "",
+        "updatedAt": "2026-12-06T09:27:56.867Z"
+      }
+    },
+    {
+      "title": "七星七猫好看短剧",
+      "aibox": {
+        "sourceUrl": "js/%E4%B8%83%E6%98%9F%E4%B8%83%E7%8C%AB%E5%A5%BD%E7%9C%8B%E7%9F%AD%E5%89%A7%5B%E7%9F%AD%E5%89%A7%5D.js",
+        "sourceRef": "spider/js/七星七猫好看短剧[短剧].js",
+        "category": "video",
+        "groupTag": "短剧",
+        "displayName": "七星七猫好看短剧",
+        "sort": 9,
+        "enabled": true,
+        "sha256": "b92d0af640e0a0986c24d16d75aeeb5257f40e2317c2ff7b43f85fadf1824333",
+        "size": 42560,
+        "version": "",
+        "updatedAt": "2026-12-06T09:27:56.868Z"
+      }
+    },
+    {
+      "title": "七猫短剧",
+      "aibox": {
+        "sourceUrl": "js/%E4%B8%83%E7%8C%AB%E7%9F%AD%E5%89%A7%5B%E7%9F%AD%E5%89%A7%5D.js",
+        "sourceRef": "spider/js/七猫短剧[短剧].js",
+        "category": "video",
+        "groupTag": "短剧",
+        "displayName": "七猫短剧",
+        "sort": 10,
+        "enabled": true,
+        "sha256": "c91a5f77b6f6c0f7948f54084da79f73e12f854ad868949b85d37c3ca03b2d93",
+        "size": 9224,
+        "version": "",
+        "updatedAt": "2026-12-06T09:27:56.868Z"
+      }
+    },
+    {
+      "title": "七色番",
+      "aibox": {
+        "sourceUrl": "js/%E4%B8%83%E8%89%B2%E7%95%AA%5B%E5%8A%A8%E6%BC%AB%5D.js",
+        "sourceRef": "spider/js/七色番[动漫].js",
+        "category": "video",
+        "groupTag": "动漫",
+        "displayName": "七色番",
+        "sort": 11,
+        "enabled": true,
+        "sha256": "d928c2e5580f0f675372426dc23165a7d7fd58a3d8da23041f448b661e159304",
+        "size": 12498,
+        "version": "1.0.0",
+        "updatedAt": "2026-12-06T09:27:56.863Z"
+      }
+    },
+    {
+      "title": "动漫共和国",
+      "aibox": {
+        "sourceUrl": "js/%E5%8A%A8%E6%BC%AB%E5%85%B1%E5%92%8C%E5%9B%BD%5B%E5%8A%A8%E6%BC%AB%5D.js",
+        "sourceRef": "spider/js/动漫共和国[动漫].js",
+        "category": "video",
+        "groupTag": "动漫",
+        "displayName": "动漫共和国",
+        "sort": 12,
+        "enabled": true,
+        "sha256": "06e499878257ae733ef908fae296e5f51c886ba61021c33473a753a851cc75f9",
+        "size": 16128,
+        "version": "1.0.0",
+        "updatedAt": "2026-12-06T09:27:56.863Z"
+      }
+    },
+    {
+      "title": "动漫啦",
+      "aibox": {
+        "sourceUrl": "js/%E5%8A%A8%E6%BC%AB%E5%95%A6%5B%E7%94%BB%5D.js",
+        "sourceRef": "spider/js/动漫啦[画].js",
+        "category": "comic",
+        "groupTag": "画",
+        "displayName": "动漫啦",
+        "sort": 13,
+        "enabled": true,
+        "sha256": "c62c961346d33c635cc307a5801296093b4531713c415e217599cbca9344e472",
+        "size": 9198,
+        "version": "1.0.0",
+        "updatedAt": "2026-12-06T09:27:56.871Z"
+      }
+    },
+    {
+      "title": "动漫巴士",
+      "aibox": {
+        "sourceUrl": "js/%E5%8A%A8%E6%BC%AB%E5%B7%B4%E5%A3%AB%5B%E5%8A%A8%E6%BC%AB%5D.js",
+        "sourceRef": "spider/js/动漫巴士[动漫].js",
+        "category": "video",
+        "groupTag": "动漫",
+        "displayName": "动漫巴士",
+        "sort": 14,
+        "enabled": true,
+        "sha256": "e595eb8dc09bb5c485d413ff5d03dbd6f015ed6e7d1c46f07ea40abdb1636ca3",
+        "size": 7112,
+        "version": "1.0.1",
+        "updatedAt": "2026-12-06T09:27:56.864Z"
+      }
+    },
+    {
+      "title": "包子漫画",
+      "aibox": {
+        "sourceUrl": "js/%E5%8C%85%E5%AD%90%E6%BC%AB%E7%94%BB%5B%E7%94%BB%5D.js",
+        "sourceRef": "spider/js/包子漫画[画].js",
+        "category": "comic",
+        "groupTag": "画",
+        "displayName": "包子漫画",
+        "sort": 15,
+        "enabled": true,
+        "sha256": "2aaf6f7e40293ca139da65fccb6b68283fe4059e873171e40a65f249e95fb860",
+        "size": 9441,
+        "version": "1.0.3",
+        "updatedAt": "2026-12-06T09:27:56.871Z"
+      }
+    },
+    {
+      "title": "厂长影视",
+      "aibox": {
+        "sourceUrl": "js/%E5%8E%82%E9%95%BF%E5%BD%B1%E8%A7%86.js",
+        "sourceRef": "spider/js/厂长影视.js",
+        "category": "video",
+        "groupTag": "",
+        "displayName": "厂长影视",
+        "sort": 16,
+        "enabled": true,
+        "sha256": "9bc932a4591e748d4f7c67d28a350e39926bb1632ab3584bdf5acc2d2e00af6c",
+        "size": 6550,
+        "version": "1.0.0",
+        "updatedAt": "2026-12-06T09:27:56.862Z"
+      }
+    },
+    {
+      "title": "吐槽",
+      "aibox": {
+        "sourceUrl": "js/%E5%90%90%E6%A7%BD%5B%E5%8A%A8%E6%BC%AB%5D.js",
+        "sourceRef": "spider/js/吐槽[动漫].js",
+        "category": "video",
+        "groupTag": "动漫",
+        "displayName": "吐槽",
+        "sort": 17,
+        "enabled": true,
+        "sha256": "df0f9b19a39644f0250d526ea61e48ae5f2ee464e90012d3919e3f4e7142d9f2",
+        "size": 9127,
+        "version": "1.0.2",
+        "updatedAt": "2026-12-06T09:27:56.864Z"
+      }
+    },
+    {
+      "title": "喵物次元",
+      "aibox": {
+        "sourceUrl": "js/%E5%96%B5%E7%89%A9%E6%AC%A1%E5%85%83%5B%E5%8A%A8%E6%BC%AB%5D.js",
+        "sourceRef": "spider/js/喵物次元[动漫].js",
+        "category": "video",
+        "groupTag": "动漫",
+        "displayName": "喵物次元",
+        "sort": 18,
+        "enabled": true,
+        "sha256": "7dd0412564d1a4bd564d1b357ce7355689c2111b4373b0ff811da2efcc917381",
+        "size": 15820,
+        "version": "",
+        "updatedAt": "2026-12-06T09:27:56.864Z"
+      }
+    },
+    {
+      "title": "囧次元APP",
+      "aibox": {
+        "sourceUrl": "js/%E5%9B%A7%E6%AC%A1%E5%85%83APP%5B%E5%8A%A8%E6%BC%AB%5D.js",
+        "sourceRef": "spider/js/囧次元APP[动漫].js",
+        "category": "video",
+        "groupTag": "动漫",
+        "displayName": "囧次元APP",
+        "sort": 19,
+        "enabled": true,
+        "sha256": "94847081894f2e35ce303df2fb653300a91abbbecf5355a7ce64b7b71d7e5dba",
+        "size": 24280,
+        "version": "1.0.0",
+        "updatedAt": "2026-12-06T09:27:56.865Z"
+      }
+    },
+    {
+      "title": "奇漫屋",
+      "aibox": {
+        "sourceUrl": "js/%E5%A5%87%E6%BC%AB%E5%B1%8B%5B%E7%94%BB%5D.js",
+        "sourceRef": "spider/js/奇漫屋[画].js",
+        "category": "comic",
+        "groupTag": "画",
+        "displayName": "奇漫屋",
+        "sort": 20,
+        "enabled": true,
+        "sha256": "9613d9129b41462276248ed3fbc30a1d62ec78092d2477bce80655700aefa889",
+        "size": 11872,
+        "version": "1.0.0",
+        "updatedAt": "2026-12-06T09:27:56.871Z"
+      }
+    },
+    {
+      "title": "奇漫屋¹",
+      "aibox": {
+        "sourceUrl": "js/%E5%A5%87%E6%BC%AB%E5%B1%8B%C2%B9%5B%E7%94%BB%5D.js",
+        "sourceRef": "spider/js/奇漫屋¹[画].js",
+        "category": "comic",
+        "groupTag": "画",
+        "displayName": "奇漫屋¹",
+        "sort": 21,
+        "enabled": true,
+        "sha256": "c5ad012fe203f6e29a0bd60e065350d50711ed20c2f233ebc27c00c26b8a027d",
+        "size": 11553,
+        "version": "1.0.1",
+        "updatedAt": "2026-12-06T09:27:56.871Z"
+      }
+    },
+    {
+      "title": "好米影院",
+      "aibox": {
+        "sourceUrl": "js/%E5%A5%BD%E7%B1%B3%E5%BD%B1%E9%99%A2%5B%E5%BD%B1%E8%A7%86%5D.js",
+        "sourceRef": "spider/js/好米影院[影视].js",
+        "category": "video",
+        "groupTag": "影视",
+        "displayName": "好米影院",
+        "sort": 22,
+        "enabled": true,
+        "sha256": "81ff1db544ab99e55db93a3cd9352304e6bc7ee82dbe4ff700c0bddf607e41a3",
+        "size": 25958,
+        "version": "",
+        "updatedAt": "2026-12-06T09:27:56.868Z"
+      }
+    },
+    {
+      "title": "如漫画",
+      "aibox": {
+        "sourceUrl": "js/%E5%A6%82%E6%BC%AB%E7%94%BB%5B%E7%94%BB%5D.js",
+        "sourceRef": "spider/js/如漫画[画].js",
+        "category": "comic",
+        "groupTag": "画",
+        "displayName": "如漫画",
+        "sort": 23,
+        "enabled": true,
+        "sha256": "7b172f865433aac465c71be70cdb1047828a07ab817c88263d1aa1b0e8b06700",
+        "size": 10921,
+        "version": "1.0.0",
+        "updatedAt": "2026-12-06T09:27:56.872Z"
+      }
+    },
+    {
+      "title": "小说阅读网",
+      "aibox": {
+        "sourceUrl": "js/%E5%B0%8F%E8%AF%B4%E9%98%85%E8%AF%BB%E7%BD%91%5B%E4%B9%A6%5D.js",
+        "sourceRef": "spider/js/小说阅读网[书].js",
+        "category": "novel",
+        "groupTag": "书",
+        "displayName": "小说阅读网",
+        "sort": 24,
+        "enabled": true,
+        "sha256": "be683cac4bea8d8397330d8a0078642e23a6e6bb8d4f271754696906b0daacba",
+        "size": 2354,
+        "version": "1.0.0",
+        "updatedAt": "2026-12-06T09:27:56.869Z"
+      }
+    },
+    {
+      "title": "懂片帝",
+      "aibox": {
+        "sourceUrl": "js/%E6%87%82%E7%89%87%E5%B8%9D%5B%E5%BD%B1%E8%A7%86%5D.js",
+        "sourceRef": "spider/js/懂片帝[影视].js",
+        "category": "video",
+        "groupTag": "影视",
+        "displayName": "懂片帝",
+        "sort": 25,
+        "enabled": true,
+        "sha256": "d316ab894dee232c47d6463e182500e2ee22321ac41d4948beab0ef331702a7e",
+        "size": 26256,
+        "version": "1.0.1",
+        "updatedAt": "2026-12-06T09:27:56.868Z"
+      }
+    },
+    {
+      "title": "打驴动漫·Q",
+      "aibox": {
+        "sourceUrl": "js/%E6%89%93%E9%A9%B4%E5%8A%A8%E6%BC%AB%C2%B7Q%5B%E5%8A%A8%E6%BC%AB%5D.js",
+        "sourceRef": "spider/js/打驴动漫·Q[动漫].js",
+        "category": "video",
+        "groupTag": "动漫",
+        "displayName": "打驴动漫·Q",
+        "sort": 26,
+        "enabled": true,
+        "sha256": "ee8c7921fa9f34c873b5f2c40039336b9260e3a409fd1a2454e44aa0b2c1f1a3",
+        "size": 24322,
+        "version": "1.0.2",
+        "updatedAt": "2026-12-06T09:27:56.865Z"
+      }
+    },
+    {
+      "title": "拷贝",
+      "aibox": {
+        "sourceUrl": "js/%E6%8B%B7%E8%B4%9D%5B%E7%94%BB%5D.js",
+        "sourceRef": "spider/js/拷贝[画].js",
+        "category": "comic",
+        "groupTag": "画",
+        "displayName": "拷贝",
+        "sort": 27,
+        "enabled": true,
+        "sha256": "51472ac5c55cfafb9505663fe6424c2e1a5abedb7a118d8b500a3f784723da4f",
+        "size": 28727,
+        "version": "2.3.1",
+        "updatedAt": "2026-12-06T09:27:56.872Z"
+      }
+    },
+    {
+      "title": "栗子漫画",
+      "aibox": {
+        "sourceUrl": "js/%E6%A0%97%E5%AD%90%E6%BC%AB%E7%94%BB%5B%E7%94%BB%5D.js",
+        "sourceRef": "spider/js/栗子漫画[画].js",
+        "category": "comic",
+        "groupTag": "画",
+        "displayName": "栗子漫画",
+        "sort": 28,
+        "enabled": true,
+        "sha256": "f56189ecde96d7030ad80dbb28820881247ebc2ce1ae7b8283045226435c411d",
+        "size": 13196,
+        "version": "1.0.0",
+        "updatedAt": "2026-12-06T09:27:56.872Z"
+      }
+    },
+    {
+      "title": "橘子动漫",
+      "aibox": {
+        "sourceUrl": "js/%E6%A9%98%E5%AD%90%E5%8A%A8%E6%BC%AB%5B%E5%8A%A8%E6%BC%AB%5D.js",
+        "sourceRef": "spider/js/橘子动漫[动漫].js",
+        "category": "video",
+        "groupTag": "动漫",
+        "displayName": "橘子动漫",
+        "sort": 29,
+        "enabled": true,
+        "sha256": "746edc7a40705985993ac214a6340c8bc8e9eee3b064330b239ebd364bc8a244",
+        "size": 15601,
+        "version": "1.1.0",
+        "updatedAt": "2026-12-06T09:27:56.865Z"
+      }
+    },
+    {
+      "title": "次元城",
+      "aibox": {
+        "sourceUrl": "js/%E6%AC%A1%E5%85%83%E5%9F%8E.js",
+        "sourceRef": "spider/js/次元城.js",
+        "category": "video",
+        "groupTag": "",
+        "displayName": "次元城",
+        "sort": 30,
+        "enabled": true,
+        "sha256": "e76101ade8b252ea3717a93681b442d798195d765950c9c51c0f47b73f42602b",
+        "size": 9630,
+        "version": "",
+        "updatedAt": "2026-12-06T09:27:56.862Z"
+      }
+    },
+    {
+      "title": "次元城APP",
+      "aibox": {
+        "sourceUrl": "js/%E6%AC%A1%E5%85%83%E5%9F%8EAPP%5B%E5%8A%A8%E6%BC%AB%5D.js",
+        "sourceRef": "spider/js/次元城APP[动漫].js",
+        "category": "video",
+        "groupTag": "动漫",
+        "displayName": "次元城APP",
+        "sort": 31,
+        "enabled": true,
+        "sha256": "aee83f6f1c830a6be76d1e54ef94d79d2e990b9e092977b0a2e24725e9f4e8c0",
+        "size": 13266,
+        "version": "1.0.3",
+        "updatedAt": "2026-12-06T09:27:56.865Z"
+      }
+    },
+    {
+      "title": "漫拾光",
+      "aibox": {
+        "sourceUrl": "js/%E6%BC%AB%E6%8B%BE%E5%85%89%5B%E7%94%BB%5D.js",
+        "sourceRef": "spider/js/漫拾光[画].js",
+        "category": "comic",
+        "groupTag": "画",
+        "displayName": "漫拾光",
+        "sort": 32,
+        "enabled": true,
+        "sha256": "efc6431f4cf3fc2689de4aa831b45e387f8a0df6dc8d9a26bed1d00bea4d655d",
+        "size": 10449,
+        "version": "1.0.0",
+        "updatedAt": "2026-12-06T09:27:56.873Z"
+      }
+    },
+    {
+      "title": "漫画大全",
+      "aibox": {
+        "sourceUrl": "js/%E6%BC%AB%E7%94%BB%E5%A4%A7%E5%85%A8%5B%E7%94%BB%5D.js",
+        "sourceRef": "spider/js/漫画大全[画].js",
+        "category": "comic",
+        "groupTag": "画",
+        "displayName": "漫画大全",
+        "sort": 33,
+        "enabled": true,
+        "sha256": "c33d73af9fcf1a0cc0948f2b10531471c4d890b3ed764bde3f20413805d8f97e",
+        "size": 19749,
+        "version": "1.0.0",
+        "updatedAt": "2026-12-06T09:27:56.875Z"
+      }
+    },
+    {
+      "title": "漫蛙漫画",
+      "aibox": {
+        "sourceUrl": "js/%E6%BC%AB%E8%9B%99%E6%BC%AB%E7%94%BB%5B%E7%94%BB%5D.js",
+        "sourceRef": "spider/js/漫蛙漫画[画].js",
+        "category": "comic",
+        "groupTag": "画",
+        "displayName": "漫蛙漫画",
+        "sort": 34,
+        "enabled": true,
+        "sha256": "30a40462a90a5b7d8e3c55582347907b3f4add18bf01bbf2dc3fb232c72ee064",
+        "size": 27569,
+        "version": "",
+        "updatedAt": "2026-12-06T09:27:56.870Z"
+      }
+    },
+    {
+      "title": "漫闪",
+      "aibox": {
+        "sourceUrl": "js/%E6%BC%AB%E9%97%AA%5B%E5%8A%A8%E6%BC%AB%5D.js",
+        "sourceRef": "spider/js/漫闪[动漫].js",
+        "category": "video",
+        "groupTag": "动漫",
+        "displayName": "漫闪",
+        "sort": 35,
+        "enabled": true,
+        "sha256": "08b282775b8f608ea57789e7aac191bac58644abe08418dbaa7b85ee4042e18b",
+        "size": 14644,
+        "version": "1.0.0",
+        "updatedAt": "2026-12-06T09:27:56.866Z"
+      }
+    },
+    {
+      "title": "番茄小说",
+      "aibox": {
+        "sourceUrl": "js/%E7%95%AA%E8%8C%84%E5%B0%8F%E8%AF%B4%5B%E4%B9%A6%5D.js",
+        "sourceRef": "spider/js/番茄小说[书].js",
+        "category": "novel",
+        "groupTag": "书",
+        "displayName": "番茄小说",
+        "sort": 36,
+        "enabled": true,
+        "sha256": "27db69cfca8b371957fc385be8aa9a819a27a5019e2ac9b2d07895ae4fe5a84c",
+        "size": 18351,
+        "version": "",
+        "updatedAt": "2026-12-06T09:27:56.869Z"
+      }
+    },
+    {
+      "title": "稀饭动漫",
+      "aibox": {
+        "sourceUrl": "js/%E7%A8%80%E9%A5%AD%E5%8A%A8%E6%BC%AB%5B%E5%8A%A8%E6%BC%AB%5D.js",
+        "sourceRef": "spider/js/稀饭动漫[动漫].js",
+        "category": "video",
+        "groupTag": "动漫",
+        "displayName": "稀饭动漫",
+        "sort": 37,
+        "enabled": true,
+        "sha256": "38ea9451879a8205d8ab07cbed73bb4dddaff2021c908559e61ebdce1bf85f56",
+        "size": 23090,
+        "version": "1.1.0",
+        "updatedAt": "2026-12-06T09:27:56.866Z"
+      }
+    },
+    {
+      "title": "笔趣阁2345",
+      "aibox": {
+        "sourceUrl": "js/%E7%AC%94%E8%B6%A3%E9%98%812345%5B%E4%B9%A6%5D.js",
+        "sourceRef": "spider/js/笔趣阁2345[书].js",
+        "category": "novel",
+        "groupTag": "书",
+        "displayName": "笔趣阁2345",
+        "sort": 38,
+        "enabled": true,
+        "sha256": "e95a7e6fde5a77608046aa38703602fbe4b1c2bfe0992413b0a634c23f18625d",
+        "size": 12106,
+        "version": "",
+        "updatedAt": "2026-12-06T09:27:56.869Z"
+      }
+    },
+    {
+      "title": "蜜柑计划",
+      "aibox": {
+        "sourceUrl": "js/%E8%9C%9C%E6%9F%91%E8%AE%A1%E5%88%92%5B%E5%8A%A8%E6%BC%AB%5D.js",
+        "sourceRef": "spider/js/蜜柑计划[动漫].js",
+        "category": "video",
+        "groupTag": "动漫",
+        "displayName": "蜜柑计划",
+        "sort": 39,
+        "enabled": true,
+        "sha256": "67c8c89ea41c14f5593d27ab4a7663937b08a9e0f67c2028514836f343b72cba",
+        "size": 14914,
+        "version": "1.0.1",
+        "updatedAt": "2026-12-06T09:27:56.866Z"
+      }
+    },
+    {
+      "title": "路漫漫",
+      "aibox": {
+        "sourceUrl": "js/%E8%B7%AF%E6%BC%AB%E6%BC%AB%5B%E5%8A%A8%E6%BC%AB%5D.js",
+        "sourceRef": "spider/js/路漫漫[动漫].js",
+        "category": "video",
+        "groupTag": "动漫",
+        "displayName": "路漫漫",
+        "sort": 40,
+        "enabled": true,
+        "sha256": "0f39c89c81865fe86b0304e7a88abb1470eb51ae5a9731b2e677d20ca66c8ad3",
+        "size": 46405,
+        "version": "1.1.0",
+        "updatedAt": "2026-12-06T09:27:56.866Z"
+      }
+    },
+    {
+      "title": "轻之国度",
+      "aibox": {
+        "sourceUrl": "js/%E8%BD%BB%E4%B9%8B%E5%9B%BD%E5%BA%A6%5B%E4%B9%A6%5D.js",
+        "sourceRef": "spider/js/轻之国度[书].js",
+        "category": "novel",
+        "groupTag": "书",
+        "displayName": "轻之国度",
+        "sort": 41,
+        "enabled": true,
+        "sha256": "e08bc5be572d4bd84a8b50beda915e330fc358128c9ed3a6b0eb0d58a8e11974",
+        "size": 20670,
+        "version": "0.0.1",
+        "updatedAt": "2026-12-06T09:27:56.876Z"
+      }
+    },
+    {
+      "title": "轻小说文库",
+      "aibox": {
+        "sourceUrl": "js/%E8%BD%BB%E5%B0%8F%E8%AF%B4%E6%96%87%E5%BA%93%5B%E4%B9%A6%5D.js",
+        "sourceRef": "spider/js/轻小说文库[书].js",
+        "category": "novel",
+        "groupTag": "书",
+        "displayName": "轻小说文库",
+        "sort": 42,
+        "enabled": true,
+        "sha256": "eff8b23ea0bb015bdd579d0973e83af85f86c7eec9a5db1e3f5cade4c263b094",
+        "size": 41848,
+        "version": "2.0.5",
+        "updatedAt": "2026-12-06T09:27:56.870Z"
+      }
+    },
+    {
+      "title": "青空次元",
+      "aibox": {
+        "sourceUrl": "js/%E9%9D%92%E7%A9%BA%E6%AC%A1%E5%85%83%5B%E5%8A%A8%E6%BC%AB%5D.js",
+        "sourceRef": "spider/js/青空次元[动漫].js",
+        "category": "video",
+        "groupTag": "动漫",
+        "displayName": "青空次元",
+        "sort": 43,
+        "enabled": true,
+        "sha256": "8feff6dd73ed6e8b239e6ec8c6886d4193dc2f165535650935a7f77f680e8382",
+        "size": 19700,
+        "version": "1.0.0",
+        "updatedAt": "2026-12-06T09:27:56.867Z"
+      }
+    }
+  ],
+  "parses": []
+}
