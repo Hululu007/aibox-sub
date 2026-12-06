@@ -1,0 +1,79 @@
+name: 发布订阅
+
+# 由 AIBOX 官方 rules-repo 模板复制而来。
+# 往 rules/ 里加、改、删规则并推送后，这个工作流负责：
+#   1. 生成 dist/（aibox.json、sub.json、tvbox.json、js/、.gitattributes）
+#   2. 把 dist/ 提交回仓库（GITHUB_TOKEN 提交不会再触发本工作流）
+#   3. 刷新 jsDelivr 缓存
+#   4. 同步到 Gitee（配置了 GITEE_SSH_KEY 密钥与 GITEE_REPO 变量才执行）
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'rules/**'
+      - 'tools/**'
+      - '.github/workflows/publish.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-subscription
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GITEE_SSH_KEY: ${{ secrets.GITEE_SSH_KEY }}
+      GITEE_REPO: ${{ vars.GITEE_REPO }}
+      SUB_NAME: ${{ vars.SUB_NAME || github.event.repository.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 生成清单
+        run: |
+          node tools/build-manifest.mjs \
+            --dir rules --out dist \
+            --name "$SUB_NAME" \
+            --github "${{ github.repository }}@${{ github.ref_name }}" \
+            ${GITEE_REPO:+--gitee "$GITEE_REPO@${{ github.ref_name }}"}
+
+      - name: 提交 dist/
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A dist
+          if git diff --cached --quiet; then
+            echo "清单没有变化"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "chore: 更新订阅清单"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: 刷新 jsDelivr 缓存
+        if: steps.commit.outputs.changed == 'true'
+        run: |
+          for file in aibox.json sub.json tvbox.json; do
+            curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}@${{ github.ref_name }}/dist/$file" > /dev/null || true
+          done
+
+      - name: 同步到 Gitee
+        if: env.GITEE_SSH_KEY != '' && env.GITEE_REPO != ''
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$GITEE_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan gitee.com >> ~/.ssh/known_hosts 2>/dev/null
+          git push --force "git@gitee.com:${GITEE_REPO}.git" "HEAD:${{ github.ref_name }}"
