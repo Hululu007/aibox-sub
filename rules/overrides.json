@@ -267,5 +267,10 @@
     "category": "novel",
     "groupTag": "书",
     "displayName": "艾莫图书馆书库"
+  },
+  "艾莫图书馆图库.js": {
+    "category": "comic",
+    "groupTag": "画",
+    "displayName": "艾莫图书馆图库"
   }
 }
