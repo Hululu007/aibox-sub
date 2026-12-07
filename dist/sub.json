@@ -654,9 +654,9 @@
         "displayName": "艾莫图书馆图库",
         "sort": 40,
         "enabled": true,
-        "sha256": "bc914c6d0b25bafa639a7c9d62aa41bd9c08c59316785ee76b73c4e0435fff15",
-        "size": 449351,
-        "version": "3.3.1",
+        "sha256": "3198df2cf7c7cc826029a33c8826ae210ca11483d234b3d341b19a161ca731f3",
+        "size": 454159,
+        "version": "4.1.0",
         "updatedAt": ""
       }
     },
