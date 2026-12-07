@@ -9,7 +9,7 @@
 var rule = {
   类型: '漫画',
   title: '艾莫图书馆图库',
-  version: '4.1.0',
+  version: '1.0.0',
   host: 'https://elmolibrary.com',
   url: '/gallery/fyid',
   play_parse: true,
