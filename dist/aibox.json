@@ -645,6 +645,22 @@
       }
     },
     {
+      "title": "艾莫图书馆图库",
+      "aibox": {
+        "sourceUrl": "js/%E8%89%BE%E8%8E%AB%E5%9B%BE%E4%B9%A6%E9%A6%86%E5%9B%BE%E5%BA%93.js",
+        "sourceRef": "spider/js/艾莫图书馆图库.js",
+        "category": "comic",
+        "groupTag": "画",
+        "displayName": "艾莫图书馆图库",
+        "sort": 40,
+        "enabled": true,
+        "sha256": "8118bdfcf56bf742e9c9bbc589324f7e388f2ed5e278bb7e6afdfbb2822d9b2b",
+        "size": 158514,
+        "version": "1.0.0",
+        "updatedAt": ""
+      }
+    },
+    {
       "title": "蜜柑计划",
       "aibox": {
         "sourceUrl": "js/%E8%9C%9C%E6%9F%91%E8%AE%A1%E5%88%92.js",
@@ -652,7 +668,7 @@
         "category": "video",
         "groupTag": "动漫",
         "displayName": "蜜柑计划",
-        "sort": 40,
+        "sort": 41,
         "enabled": true,
         "sha256": "67c8c89ea41c14f5593d27ab4a7663937b08a9e0f67c2028514836f343b72cba",
         "size": 14914,
@@ -668,7 +684,7 @@
         "category": "video",
         "groupTag": "动漫",
         "displayName": "路漫漫",
-        "sort": 41,
+        "sort": 42,
         "enabled": true,
         "sha256": "0f39c89c81865fe86b0304e7a88abb1470eb51ae5a9731b2e677d20ca66c8ad3",
         "size": 46405,
@@ -684,7 +700,7 @@
         "category": "novel",
         "groupTag": "",
         "displayName": "轻之国度",
-        "sort": 42,
+        "sort": 43,
         "enabled": true,
         "sha256": "5c7f3c61267efe1b435782d693bbda5a3d0606d2860ac5525859884ff664df12",
         "size": 23502,
@@ -700,7 +716,7 @@
         "category": "novel",
         "groupTag": "小说",
         "displayName": "轻小说文库",
-        "sort": 43,
+        "sort": 44,
         "enabled": true,
         "sha256": "eff8b23ea0bb015bdd579d0973e83af85f86c7eec9a5db1e3f5cade4c263b094",
         "size": 41848,
@@ -716,7 +732,7 @@
         "category": "video",
         "groupTag": "动漫",
         "displayName": "青空次元",
-        "sort": 44,
+        "sort": 45,
         "enabled": true,
         "sha256": "8feff6dd73ed6e8b239e6ec8c6886d4193dc2f165535650935a7f77f680e8382",
         "size": 19700,
