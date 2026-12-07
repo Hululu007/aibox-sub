@@ -8,14 +8,17 @@
 var rule = {
   类型: '小说',
   title: '艾莫图书馆书库',
-  version: '1.7.0',
+  version: '1.9.0',
   host: 'https://elmolibrary.com',
   url: '/data/b/fyid.js',
   play_parse: true,
   play_json: [],
-  searchable: 0,
+  searchable: 1,
   quickSearch: 0,
   filterable: 0,
+  // 搜索在本地书单上完成，不需要真的请求这个地址；
+  // 但引擎要求 searchUrl 非空才会调用自定义「搜索」函数。
+  searchUrl: '/data/b/search',
   headers: {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
     'Referer': 'https://elmolibrary.com/'
@@ -164,14 +167,23 @@ var rule = {
   // 书单直接来自内嵌的 _CATALOG，无需联网
   _loadLib: async function () {
     if (rule._lib && rule._lib.length) return rule._lib;
+    var gameName = { gfl1: '少前1 少女前线1 gfl1', gfl2: '少前2 少女前线2 gfl2', nc: '云图 云图计划 少女前线云图计划 nc', rc: '逆向 逆向坍塌 面包房行动 rc' };
+    var catName = { main: '主线 正篇 main', event: '活动 事件 event', side: '支线 side', doll: '人形 角色 doll', dorm: '宿舍 dorm', other: '其他 other' };
     var out = [];
     for (var i = 0; i < rule._CATALOG.length; i++) {
       var r = rule._CATALOG[i];
+      var zh = String(r[6] || '');
+      var en = String(r[7] || '');
+      // 检索用的合并文本：中英文标题 + ID + 游戏名 + 分类名
+      var hay = (zh + ' ' + en + ' ' + r[0] + ' ' + (gameName[r[1]] || '') + ' ' + (catName[r[2]] || '')).toLowerCase();
       out.push({
         id: r[0], g: r[1], c: r[2], o: r[3], n: r[4],
         chCount: r[5] || 0,
         pic: r[8] || '',
-        t: [String(r[7] || ''), String(r[6] || ''), '', '']
+        t: [en, zh, '', ''],
+        hay: hay,
+        zh: zh.toLowerCase(),
+        en: en.toLowerCase()
       });
     }
     rule._lib = out;
@@ -316,6 +328,46 @@ var rule = {
         vod_name: rule._pick(b.t, rule._lang),
         vod_pic: rule._pic(b.pic),
         vod_remarks: (b.chCount || 0) + '章 · ' + (b.n || 0) + '段'
+      });
+    }
+    return out;
+  },
+
+  // 本地检索：在内嵌书单上按「标题 / ID / 游戏名 / 分类名」匹配，无需联网
+  // 引擎的搜索签名为 (wd, quick, pg)，分页以注入的 this.MY_PAGE 为准
+  搜索: async function (wd, quick, pg) {
+    var kw = String(wd || this.KEY || '').trim().toLowerCase();
+    if (!kw) return [];
+    var books = await rule._loadLib();
+    var hits = [];
+    for (var i = 0; i < books.length; i++) {
+      if (books[i].hay.indexOf(kw) >= 0) hits.push(books[i]);
+    }
+    // 标题完全匹配优先，其次标题包含，最后是靠游戏/分类名命中的
+    hits.sort(function (a, b) {
+      var rank = function (x) {
+        if (x.zh === kw) return 0;
+        if (x.zh.indexOf(kw) >= 0) return 1;
+        if (x.en === kw) return 2;
+        if (x.en.indexOf(kw) >= 0) return 3;
+        return 4;
+      };
+      var d = rank(a) - rank(b);
+      return d !== 0 ? d : (a.o || 0) - (b.o || 0);
+    });
+
+    var page = parseInt(this.MY_PAGE || pg) || 1;
+    if (page < 1) page = 1;
+    var start = (page - 1) * 20;
+    var slice = hits.slice(start, start + 20);
+    var out = [];
+    for (var j = 0; j < slice.length; j++) {
+      var s = slice[j];
+      out.push({
+        vod_id: s.id,
+        vod_name: rule._pick(s.t, rule._lang),
+        vod_pic: rule._pic(s.pic),
+        vod_remarks: (s.chCount || 0) + '章 · ' + (s.n || 0) + '段'
       });
     }
     return out;
