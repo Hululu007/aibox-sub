@@ -654,9 +654,9 @@
         "displayName": "艾莫图书馆图库",
         "sort": 40,
         "enabled": true,
-        "sha256": "3198df2cf7c7cc826029a33c8826ae210ca11483d234b3d341b19a161ca731f3",
+        "sha256": "2fefc0a2949d7c80645eaf93426b156cc696edf7e6d718e1ba04dbee6ca9aed3",
         "size": 454159,
-        "version": "4.1.0",
+        "version": "1.0.0",
         "updatedAt": ""
       }
     },
@@ -702,9 +702,9 @@
         "displayName": "轻之国度",
         "sort": 43,
         "enabled": true,
-        "sha256": "5c7f3c61267efe1b435782d693bbda5a3d0606d2860ac5525859884ff664df12",
-        "size": 23502,
-        "version": "1.4.0",
+        "sha256": "3df2134be0acbcadb6d1d6ba8aa1410df116dc09b05c0bd77cf199c901695877",
+        "size": 20670,
+        "version": "1.0.0",
         "updatedAt": ""
       }
     },
