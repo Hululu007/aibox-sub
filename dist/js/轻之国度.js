@@ -1,67 +1,68 @@
 /*
 @header({
+  more: {
+      aibox: {
+        setup: {
+          version: 2,
+          title: '轻之国度 账号',
+          description: '填写 uid 与 security_key 后可阅读账号权限内的作品；不填只能看公开章节。',
+          required: false,
+          trigger: 'manual',
+          registerUrl: 'https://www.lightnovel.fun/cn/me',
+          registerLabel: '没有账号？前往轻之国度注册',
+          validateAction: 'aibox.setup.validate',
+          sections: [
+            {
+              key: 'account',
+              title: '账号登录',
+              icon: 'account'
+            },
+            {
+              key: 'advanced',
+              title: '高级设置',
+              icon: 'advanced',
+              collapsible: true,
+              defaultExpanded: false
+            }
+          ],
+          fields: [
+            {
+              key: 'uid',
+              type: 'text',
+              label: 'UID',
+              section: 'account',
+              sensitive: true,
+              placeholder: '填写你的用户编号',
+              description: '个人中心可见的用户编号。也可只粘贴整段 Cookie 自动解析。'
+            },
+            {
+              key: 'securityKey',
+              type: 'token',
+              label: 'Security Key',
+              section: 'account',
+              fullWidth: true,
+              placeholder: '粘贴 lk_security_key 的值',
+              description: '支持原始值或 URL 编码值（%3A 会自动还原）。'
+            },
+            {
+              key: 'useAdminPreview',
+              type: 'switch',
+              label: '显示完整目录',
+              section: 'advanced',
+              default: false,
+              description: '按账号权限请求完整目录；无权限时自动回退。'
+            }
+          ]
+        }
+      }
+    },
   searchable: 1,
   filterable: 1,
   quickSearch: 0,
   lang: 'ds',
   '类型': '小说',
   title: '轻之国度',
-  more: {
-    aibox: {
-      setup: {
-        version: 2,
-        title: '轻之国度 账号',
-        description: '填写 uid 与 security_key 后可阅读账号权限内的作品；不填只能看公开章节。',
-        required: false,
-        trigger: 'manual',
-        registerUrl: 'https://www.lightnovel.fun/cn/me',
-        registerLabel: '没有账号？前往轻之国度注册',
-        validateAction: 'aibox.setup.validate',
-        sections: [
-          {
-            key: 'account',
-            title: '账号登录',
-            icon: 'account'
-          },
-          {
-            key: 'advanced',
-            title: '高级设置',
-            icon: 'advanced',
-            collapsible: true,
-            defaultExpanded: false
-          }
-        ],
-        fields: [
-          {
-            key: 'uid',
-            type: 'text',
-            label: 'UID',
-            section: 'account',
-            sensitive: true,
-            placeholder: '填写你的用户编号',
-            description: '个人中心可见的用户编号。也可只粘贴整段 Cookie 自动解析。'
-          },
-          {
-            key: 'securityKey',
-            type: 'token',
-            label: 'Security Key',
-            section: 'account',
-            fullWidth: true,
-            placeholder: '粘贴 lk_security_key 的值',
-            description: '支持原始值或 URL 编码值（%3A 会自动还原）。'
-          },
-          {
-            key: 'useAdminPreview',
-            type: 'switch',
-            label: '显示完整目录',
-            section: 'advanced',
-            default: false,
-            description: '按账号权限请求完整目录；无权限时自动回退。'
-          }
-        ]
-      }
-    }
-  }
+  version: '1.0.0'
 })
 */
 
