@@ -8,7 +8,7 @@
 var rule = {
   类型: '小说',
   title: '艾莫图书馆书库',
-  version: '1.10.0',
+  version: '1.0.0',
   host: 'https://elmolibrary.com',
   url: '/data/b/fyid.js',
   play_parse: true,
