@@ -263,14 +263,21 @@
     "displayName": "漫画大全",
     "enabled": true
   },
-  "少女前线剧情.js": {
-    "category": "novel",
-    "groupTag": "书",
-    "displayName": "艾莫图书馆书库"
-  },
   "艾莫图书馆图库.js": {
     "category": "comic",
     "groupTag": "画",
     "displayName": "艾莫图书馆图库"
+  },
+  "艾莫图书馆书库.js": {
+    "category": "novel",
+    "groupTag": "书",
+    "displayName": "艾莫图书馆书库",
+    "enabled": true
+  },
+  "艾莫图书馆动画.js": {
+    "category": "video",
+    "groupTag": "",
+    "displayName": "艾莫图书馆动画",
+    "enabled": true
   }
 }
