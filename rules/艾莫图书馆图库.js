@@ -543,10 +543,10 @@ var rule = {
       if (!vol) return rule._novelErrPics();
       var vimgs = vol.imgs || vol[1] || [];
       if (!vimgs.length) return rule._novelErrPics();
-      // 多图：用 | 分隔的 pics 列表
+      // 多图：用 && 分隔（引擎漫画协议）
       var urls = [];
       for (var qi = 0; qi < vimgs.length; qi++) urls.push(rule._img(vimgs[qi]));
-      return { parse: 0, url: 'pics://' + urls.join('|'), header: HEADER };
+      return { parse: 0, url: 'pics://' + urls.join('&&'), header: HEADER };
     }
 
     return rule._novelErrPics();
