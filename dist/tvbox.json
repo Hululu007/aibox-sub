@@ -361,6 +361,15 @@
       "filterable": 0
     },
     {
+      "key": "aibox-sub-艾莫图书馆动画",
+      "name": "艾莫图书馆动画",
+      "type": 4,
+      "api": "api/%E8%89%BE%E8%8E%AB%E5%9B%BE%E4%B9%A6%E9%A6%86%E5%8A%A8%E7%94%BB",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
       "key": "aibox-sub-艾莫图书馆图库",
       "name": "艾莫图书馆图库",
       "type": 4,
