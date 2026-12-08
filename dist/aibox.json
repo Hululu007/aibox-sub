@@ -633,8 +633,8 @@
       "aibox": {
         "sourceUrl": "js/%E8%89%BE%E8%8E%AB%E5%9B%BE%E4%B9%A6%E9%A6%86%E4%B9%A6%E5%BA%93.js",
         "sourceRef": "spider/js/艾莫图书馆书库.js",
-        "category": "novel",
-        "groupTag": "书",
+        "category": "video",
+        "groupTag": "",
         "displayName": "艾莫图书馆书库",
         "sort": 39,
         "enabled": true,
