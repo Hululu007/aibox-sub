@@ -5,12 +5,6 @@
     "displayName": "CainFun",
     "enabled": true
   },
-  "Hanime1.js": {
-    "category": "video",
-    "groupTag": "动漫",
-    "displayName": "Hanime1",
-    "enabled": true
-  },
   "girlgril动漫.js": {
     "category": "video",
     "groupTag": "动漫",
@@ -69,12 +63,6 @@
     "category": "video",
     "groupTag": "动漫",
     "displayName": "次元城APP",
-    "enabled": true
-  },
-  "漫闪.js": {
-    "category": "video",
-    "groupTag": "动漫",
-    "displayName": "漫闪",
     "enabled": true
   },
   "稀饭动漫.js": {
