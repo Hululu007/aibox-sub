@@ -37,6 +37,15 @@
       "filterable": 0
     },
     {
+      "key": "aibox-sub-Hanime1",
+      "name": "Hanime1",
+      "type": 4,
+      "api": "api/Hanime1",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
       "key": "aibox-sub-MYCOMIC",
       "name": "MYCOMIC",
       "type": 4,
@@ -302,6 +311,15 @@
       "name": "漫蛙漫画",
       "type": 4,
       "api": "api/%E6%BC%AB%E8%9B%99%E6%BC%AB%E7%94%BB",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0
+    },
+    {
+      "key": "aibox-sub-漫闪",
+      "name": "漫闪",
+      "type": 4,
+      "api": "api/%E6%BC%AB%E9%97%AA",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 0
