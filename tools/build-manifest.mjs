@@ -50,6 +50,10 @@ const MARKERS = [
 
 const PHP_SYSTEM_FILES = new Set(['config.php', 'index.php', 'test_runner.php']);
 const LIBRARY_EXTS = new Set(['.js', '.cjs', '.mjs']);
+// PY 源：AIBOX 的 Python 插件（yunwuee/AIBOX-python-runtime）执行 spider/py/*.py，
+// 清单里对应 type=3 / lang=py / engineKind=py。这里只认 .py 为源规则。
+const RULE_EXTS = new Set(['.js', '.py']);
+const ENGINE_OF_EXT = { '.js': 'js', '.py': 'py' };
 
 /** 与 App 的库文件判定保持一致。 */
 export function isLibraryFile(filename) {
@@ -170,9 +174,9 @@ export function collectRules(rulesDir, { overrides = {}, useGit = false } = {}) 
     const lowerExt = path.extname(filename).toLowerCase();
     if (filename.startsWith('.') || ['.json', '.md', '.html'].includes(lowerExt)) continue;
     const library = isLibraryFile(filename);
-    // 依赖库允许 .js / .cjs / .mjs（drpy 引擎里 _lib.*.cjs 很常见）；源规则只装 .js。
-    if (library ? !LIBRARY_EXTS.has(lowerExt) : lowerExt !== '.js') {
-      skipped.push(`${filename}（订阅目前只安装 .js 规则）`);
+    // 依赖库允许 .js / .cjs / .mjs（drpy 引擎里 _lib.*.cjs 很常见）；源规则只装 .js 与 .py。
+    if (library ? !LIBRARY_EXTS.has(lowerExt) : !RULE_EXTS.has(lowerExt)) {
+      skipped.push(`${filename}（订阅只安装 .js / .py 规则）`);
       continue;
     }
 
@@ -200,11 +204,13 @@ export function collectRules(rulesDir, { overrides = {}, useGit = false } = {}) 
       continue;
     }
     seen.set(key, filename);
-    const stem = parsed.canonicalFilename.replace(/\.js$/i, '');
+    // .py 也要去掉扩展名，否则 moduleName / stem 会带上 「.py」，与 App 的模块名对不上。
+    const stem = parsed.canonicalFilename.replace(/\.(js|py)$/i, '');
     entries.push({
       ...common,
       canonicalFilename: parsed.canonicalFilename,
-      moduleName: filename.replace(/\.js$/i, ''),
+      moduleName: filename.replace(/\.(js|py)$/i, ''),
+      engineKind: ENGINE_OF_EXT[lowerExt] || 'js',
       displayName: (override.displayName ?? parsed.displayName) || stem,
       groupTag: override.groupTag ?? parsed.groupTag,
       category: CATEGORIES.includes(override.category)
@@ -234,33 +240,38 @@ function latest(items) {
 
 /** App 接收的原生清单（v2）。baseUrl 为空时地址全部相对清单。 */
 export function buildAiboxManifest(entries, { baseUrl = '', name = '', libs = [] } = {}) {
-  const prefix = prefixOf(baseUrl, 'js');
   return {
     aiboxManifest: MANIFEST_SCHEMA,
     name,
     updatedAt: latest([...entries, ...libs]),
     libs: libs.map((lib) => ({
       file: lib.filename,
-      url: `${prefix}${encodeURIComponent(lib.filename)}`,
+      url: `${prefixOf(baseUrl, 'js')}${encodeURIComponent(lib.filename)}`,
       sha256: lib.sha256,
       size: lib.size,
     })),
-    sites: entries.map((entry) => ({
-      title: entry.displayName,
-      aibox: {
-        sourceUrl: `${prefix}${encodeURIComponent(entry.filename)}`,
-        sourceRef: `spider/js/${entry.canonicalFilename ?? entry.filename}`,
-        category: entry.category,
-        groupTag: entry.groupTag,
-        displayName: entry.displayName,
-        sort: entry.sort,
-        enabled: entry.enabled,
-        sha256: entry.sha256,
-        size: entry.size,
-        version: entry.version ?? '',
-        updatedAt: entry.updatedAt ?? '',
-      },
-    })),
+    sites: entries.map((entry) => {
+      // PY 源要从 py/ 取、并落到 spider/py/；JS 源保持原来的 js/ 与 spider/js/。
+      const dir = entry.engineKind === 'py' ? 'py' : 'js';
+      return {
+        title: entry.displayName,
+        aibox: {
+          sourceUrl: `${prefixOf(baseUrl, dir)}${encodeURIComponent(entry.filename)}`,
+          sourceRef: `spider/${dir}/${entry.canonicalFilename ?? entry.filename}`,
+          category: entry.category,
+          groupTag: entry.groupTag,
+          displayName: entry.displayName,
+          sort: entry.sort,
+          enabled: entry.enabled,
+          // 缺省不写，避免改动既有 JS 源的清单字节。
+          ...(entry.engineKind === 'py' ? { engineKind: 'py' } : {}),
+          sha256: entry.sha256,
+          size: entry.size,
+          version: entry.version ?? '',
+          updatedAt: entry.updatedAt ?? '',
+        },
+      };
+    }),
     parses: [],
   };
 }
@@ -272,15 +283,18 @@ export function buildAiboxManifest(entries, { baseUrl = '', name = '', libs = []
 export function buildTvboxManifest(entries, { baseUrl = '' } = {}) {
   const prefix = prefixOf(baseUrl, 'api');
   return {
-    sites: entries.map((entry) => ({
-      key: `aibox-sub-${entry.moduleName}`,
-      name: entry.displayName,
-      type: 4,
-      api: `${prefix}${encodeURIComponent(entry.moduleName)}`,
-      searchable: 1,
-      quickSearch: 1,
-      filterable: 0,
-    })),
+    // TVBox 客户端没有 Python 执行器，PY 源不放进 tvbox 清单，只留在 aibox.json。
+    sites: entries
+      .filter((entry) => entry.engineKind !== 'py')
+      .map((entry) => ({
+        key: `aibox-sub-${entry.moduleName}`,
+        name: entry.displayName,
+        type: 4,
+        api: `${prefix}${encodeURIComponent(entry.moduleName)}`,
+        searchable: 1,
+        quickSearch: 1,
+        filterable: 0,
+      })),
     parses: [],
   };
 }
@@ -325,6 +339,7 @@ export function publish({ dir, out, base = '', name = '', copy = true, useGit } 
   const rulesDir = path.resolve(dir);
   const outDir = path.resolve(out);
   const jsDir = path.join(outDir, 'js');
+  const pyDir = path.join(outDir, 'py');
   const git = useGit ?? Boolean(insideGitRepo(rulesDir));
   const collected = collectRules(rulesDir, { useGit: git });
   const { entries, libs } = collected;
@@ -336,16 +351,27 @@ export function publish({ dir, out, base = '', name = '', copy = true, useGit } 
     if (outDir === rulesDir || rulesDir.startsWith(jsDir + path.sep)) {
       throw new Error('--out 不能是规则目录本身，请换一个输出目录');
     }
-    fs.mkdirSync(jsDir, { recursive: true });
-    const keep = new Set([...entries, ...libs].map((item) => item.filename));
-    // 只清理本工具管理的 .js：规则删掉后发布目录里也要跟着消失，App 才能看到「远端已移除」。
-    for (const stale of fs.readdirSync(jsDir)) {
-      if (stale.toLowerCase().endsWith('.js') && !keep.has(stale)) {
-        fs.rmSync(path.join(jsDir, stale));
+    // JS 源 + 依赖库 -> dist/js/；PY 源 -> dist/py/。两边都清理陈旧文件。
+    const buckets = [
+      { dir: jsDir, ext: '.js' },
+      { dir: pyDir, ext: '.py' },
+    ];
+    for (const bucket of buckets) {
+      fs.mkdirSync(bucket.dir, { recursive: true });
+      const keep = new Set(
+        [...entries, ...libs]
+          .filter((item) => item.filename.toLowerCase().endsWith(bucket.ext))
+          .map((item) => item.filename),
+      );
+      // 只清理本工具管理的同类文件：规则删掉后发布目录里也要跟着消失，App 才能看到「远端已移除」。
+      for (const stale of fs.readdirSync(bucket.dir)) {
+        if (stale.toLowerCase().endsWith(bucket.ext) && !keep.has(stale)) {
+          fs.rmSync(path.join(bucket.dir, stale));
+        }
       }
-    }
-    for (const item of [...entries, ...libs]) {
-      fs.copyFileSync(path.join(rulesDir, item.filename), path.join(jsDir, item.filename));
+      for (const name of keep) {
+        fs.copyFileSync(path.join(rulesDir, name), path.join(bucket.dir, name));
+      }
     }
   }
 

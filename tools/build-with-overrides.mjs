@@ -57,11 +57,20 @@ const manifest = buildAiboxManifest(entries, { baseUrl: base, name, libs })
 // 官方 extractVersion 用全局正则，会误抓到源码里诸如 need_version: 'false'
 // 这类字段。这里改为只从 var rule = { ... } 顶层读取 version。
 for (const site of manifest.sites) {
-  const full = path.join(dir, path.basename(decodeURIComponent(site.aibox.sourceUrl)))
-  if (!fs.existsSync(full)) continue
+  const dirName = site.aibox.engineKind === 'py' ? 'py' : 'js';
+  const full = path.join(dir, path.basename(decodeURIComponent(site.aibox.sourceUrl)));
+  if (!fs.existsSync(full)) continue;
   const code = fs.readFileSync(full, 'utf8')
   const ruleAt = code.indexOf('var rule')
-  if (ruleAt < 0) continue
+  if (ruleAt < 0) {
+    // PY 源没有 var rule：从文件头部取 version= / __version__ 之类的声明，取不到就留空。
+    if (dirName === 'py') {
+      const head = code.slice(0, 4000)
+      const m = head.match(/(?:^|\n)\s*(?:version|__version__)\s*[:=]\s*['"]([^'"]+)['"]/)
+      if (m) site.aibox.version = m[1]
+    }
+    continue
+  }
   const head = code.slice(ruleAt, ruleAt + 2000)
   const m = head.match(/\bversion\s*:\s*['"]([^'"]+)['"]/)
   site.aibox.version = m ? m[1] : ''
@@ -71,13 +80,21 @@ for (const site of manifest.sites) {
 const byCat = {}
 for (const s of manifest.sites) byCat[s.aibox.category] = (byCat[s.aibox.category] || 0) + 1
 
-fs.mkdirSync(path.join(out, 'js'), { recursive: true })
-// 清理旧文件，避免删除规则后残留
-for (const f of fs.readdirSync(path.join(out, 'js'))) {
-  if (f.toLowerCase().endsWith('.js')) fs.rmSync(path.join(out, 'js', f))
-}
-for (const item of [...entries, ...libs]) {
-  fs.copyFileSync(path.join(dir, item.filename), path.join(out, 'js', item.filename))
+// JS 源 + 依赖库进 dist/js/，PY 源进 dist/py/；两边都先清理旧文件，避免删除规则后残留。
+const buckets = [
+  { dir: 'js', ext: '.js' },
+  { dir: 'py', ext: '.py' },
+]
+for (const bucket of buckets) {
+  const bucketDir = path.join(out, bucket.dir)
+  fs.mkdirSync(bucketDir, { recursive: true })
+  for (const f of fs.readdirSync(bucketDir)) {
+    if (f.toLowerCase().endsWith(bucket.ext)) fs.rmSync(path.join(bucketDir, f))
+  }
+  for (const item of [...entries, ...libs]) {
+    if (!item.filename.toLowerCase().endsWith(bucket.ext)) continue
+    fs.copyFileSync(path.join(dir, item.filename), path.join(bucketDir, item.filename))
+  }
 }
 
 const text = `${JSON.stringify(manifest, null, 2)}\n`

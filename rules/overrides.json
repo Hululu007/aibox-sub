@@ -143,6 +143,18 @@
     "displayName": "七猫短剧",
     "enabled": true
   },
+  "红果短剧播放重构版.py": {
+    "category": "video",
+    "groupTag": "短剧",
+    "displayName": "红果短剧",
+    "enabled": true
+  },
+  "哔哩4k.py": {
+    "category": "video",
+    "groupTag": "影视",
+    "displayName": "哔哩4k",
+    "enabled": true
+  },
   "轻小说文库.js": {
     "category": "novel",
     "groupTag": "小说",
