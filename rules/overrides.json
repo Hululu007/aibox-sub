@@ -113,6 +113,18 @@
     "displayName": "懂片帝",
     "enabled": true
   },
+  "瓜子.py": {
+    "category": "video",
+    "groupTag": "影视",
+    "displayName": "瓜子影视",
+    "enabled": true
+  },
+  "py_anime1.py": {
+    "category": "video",
+    "groupTag": "动漫",
+    "displayName": "Anime1",
+    "enabled": true
+  },
   "Animoe.js": {
     "category": "video",
     "groupTag": "",
