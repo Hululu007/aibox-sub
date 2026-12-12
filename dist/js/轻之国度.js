@@ -317,12 +317,22 @@ var rule = {
 
   // ---------- 首页推荐 ----------
   // homeUrl 指向 POST 接口，drpy 内置首页按 GET 发会失败，因此用 推荐 钩子。
+  //
+  // 用「周榜」而不是日榜：日榜已被「排行榜」占用，两者若同源会出现
+  // “推荐”和“排行榜”内容完全一致（实测踩过这个坑）。
+  // 6 个标签的数据源现在是互不相同的：
+  //   推荐      book-rank-list-v1  rank_scene=weekly_all   1338,2224,1257,1271,725,5143
+  //   排行榜    book-rank-list-v1  rank_scene=daily_all    1338,2224,1271,725,2116,1257
+  //   最近更新  apk-search-result   q='最近更新'            33239,16410,13987,2487...
+  //   新书      home-new-books-feed                         33239,16410,13987,31110...
+  //   轻小说    apk-search-result   work_type=lightnovel     907,1338,30648,1423...
+  //   原创      apk-search-result   work_type=original      2019,30348,33305,33300...
+  //   同人      apk-search-result   work_type=fanfic        1647,33285,33277,33272...
   推荐: async function () {
         var res = await rule._post('/api/bff/book-rank-list-v1', {
-            rank_scene: 'daily_all',
-            rank_tag: '',
-            offset: 0,
-            limit: 30
+            page: 0,
+            pageSize: 20,
+            rank_scene: 'weekly_all'
         });
         return rule._books(res);
     },
@@ -334,25 +344,72 @@ var rule = {
         // 站点分页从 0 开始
         var page = Math.max(0, (parseInt(pg) || 1) - 1);
 
-        // 探针实测：4 个分类各有专用 feed 接口，参数统一为
-        // {page:0, pageSize:20, page_size:20}，返回内容与网页完全一致。
-        var feeds = {
-            new: 'home-new-books-feed-v1',
-            lightnovel: 'home-lightnovel-feed-v1',
-            original: 'home-original-feed-v1',
-            fanfic: 'home-fanfic-feed-v1'
+        // ------------------------------------------------------------------
+        // 6 个标签必须各自拿到不同数据。以下全部是 2026-12-12 实测结果：
+        //
+        //   排行榜 hot     book-rank-list-v1  rank_scene=daily_all
+        //                  1338,2224,1271,725...
+        //   最近更新 recent apk-search-result-v1  q='最近更新'（不带 work_type）
+        //                  33239,16410,13987,2487,1271,31110...
+        //   新书 new       home-new-books-feed-v1
+        //                  33239,16410,13987,31110,33309,18852（与最近更新有交集但不同）
+        //   轻小说         apk-search-result-v1  + work_type=lightnovel
+        //                  907,1338,30648,1423...（关键：必须带 work_type，
+        //                  否则返回的与「最近更新」逐条相同 —— 这是上一版重复的根因）
+        //   原创           apk-search-result-v1  + work_type=original
+        //                  2019,30348,33305,33300,1528...
+        //   同人           apk-search-result-v1  + work_type=fanfic
+        //                  1647,33285,33277,33272,25290...
+        //
+        // 教训：上一版把 lightnovel/original/fanfic 指向 home-*-feed-v1，
+        // 而实测这些 feed 与「最近更新」重叠严重（轻小说 feed 与最近更新逐条相同），
+        // 所以必须改用 search-result + work_type 才能真正区分。
+        // ------------------------------------------------------------------
+
+        // 榜单场景：hot=日榜
+        var rankScenes = {
+            hot: 'daily_all',
+            rank_week: 'weekly_all'
+        };
+
+        // 频道 -> work_type（走 search-result 接口）
+        var workTypes = {
+            lightnovel: 'lightnovel',
+            original: 'original',
+            fanfic: 'fanfic'
         };
 
         var res;
-        if (feeds[t]) {
-            res = await rule._post('/api/bff/' + feeds[t], {
+        if (t === 'new') {
+            // 新书：专用 feed
+            res = await rule._post('/api/bff/home-new-books-feed-v1', {
                 page: page, pageSize: 20, page_size: 20
             });
+        } else if (t === 'recent') {
+            // 最近更新：站内词条，不带 work_type
+            res = await rule._post('/api/bff/apk-search-result-v1', {
+                page: page,
+                pageSize: 20,
+                q: '最近更新',
+                source: 'category_tag',
+                sort: 'relevance'
+            });
+        } else if (workTypes[t]) {
+            // 轻小说 / 原创 / 同人：必须带 work_type，才能与其它标签区分
+            res = await rule._post('/api/bff/apk-search-result-v1', {
+                page: page,
+                pageSize: 20,
+                q: '',
+                source: 'category_tag',
+                sort: 'relevance',
+                work_type: workTypes[t]
+            });
         } else {
-            // 热度榜 / 最近更新都用综合榜单
+            // 排行榜（hot 及未知回退）
             res = await rule._post('/api/bff/book-rank-list-v1', {
-                rank_scene: 'daily_all',
-                page: page, page_size: 20, pageSize: 20
+                page: page,
+                pageSize: 20,
+                rank_scene: rankScenes[t] || 'daily_all'
             });
         }
         return rule._books(res);
