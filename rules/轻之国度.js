@@ -62,7 +62,7 @@
   lang: 'ds',
   '类型': '小说',
   title: '轻之国度',
-  version: '1.0.0'
+  version: '1.1.0'
 })
 */
 
@@ -90,14 +90,19 @@
 var rule = {
   类型: '小说',
   title: '轻之国度',
-  version: '1.0.0',
+  version: '1.1.0',
   // host 必须是真正承载接口的域名：drpy 会用 urljoin(host, homeUrl/searchUrl/detailUrl)
   // 预拼这些地址，若写成 www 而请求走 api 就会拼出错误路径。
-  // 抓包实测：所有接口都走网页转发前缀 /api/pc-proxy/，域名是 www。
-  host: 'https://www.lightnovel.fun/api/pc-proxy',
-  // APK 取证：App 直接用 https://api.lightnovel.fun 拼接 /api/... 路径，
-  // 源码里不存在 pc-proxy 前缀（0 次出现）。因此默认线路改为 api 直连，
-  // 网页代理作为备用。
+  //
+  // 2026-12-12 实测（走本地代理）：
+  //   host + '/api/bff/apk-search-result-v1'
+  //     = https://api.lightnovel.fun/proxy/api/bff/apk-search-result-v1  -> 200 code:0，真实结果
+  //   POST https://www.lightnovel.fun/api/pc-proxy/api/bff/apk-search-result-v1
+  //     + 同样的信封 -> code:3 "Page Size的值必须不小于1"
+  //   rank 接口两边都能用，但 search / detail / volume / chapter 只在 api 直连这侧正常。
+  // 注意 host 只写到 /proxy：本文件里所有 _post 路径都是 /api/... 开头，
+  // 写成 /proxy/api 会拼出 /proxy/api/api/... 的双重前缀。
+  host: 'https://api.lightnovel.fun/proxy',
 
   homeUrl: '/api/bff/book-rank-list-v1',
   url: '/api/bff/book-rank-list-v1',
@@ -238,10 +243,37 @@ var rule = {
         return rule.host;
     },
 
+  // ---------------------------------------------------------------------------
+  // 请求信封（2026-12-12 实测修复）
+  //
+  // 站点已改为「统一信封」：真正的业务参数必须放进 d，
+  // 顶层只放 is_encrypted / platform / client / gz。
+  //
+  // 实测证据（同一个 apk-search-result-v1）：
+  //   扁平 {"page":0,"pageSize":20,...}
+  //     -> {"code":3,"data":{"pageSize":["Page Size的值必须不小于1。"]}}
+  //   信封 {"is_encrypted":0,...,"d":{"page":0,"pageSize":20,...}}
+  //     -> {"code":0,"data":{"list":[...11 条...]}}
+  //
+  // 旧版把 security_key / uid 平铺在 body 顶层，属于同一类错误：
+  // 服务端只认 d 里的字段，平铺等于没传，于是永远只能拿到公开内容。
+  // 唯一例外是 book-rank-list-v1，它对两种形态都宽容，所以旧源看起来
+  // 「榜单能用」，掩盖了搜索/详情/正文实际已在退化。
+  _envelope: function (d) {
+        var inner = rule._withAuth(d || {});
+        var body = {
+            is_encrypted: 0,
+            platform: 'android',
+            client: 'app',
+            gz: 0,
+            d: inner
+        };
+        return body;
+    },
+
   _post: async function (path, body) {
-        // 所有请求自动附带凭证：站点用 body 里的 security_key + uid 认证，
-        // 漏传时服务端返回 user_context.uid=0，只给公开内容。
-        var payload = rule._withAuth(body || {});
+        // body 传进来就是 d 的内容；由 _envelope 负责加信封并注入凭证。
+        var payload = rule._envelope(body || {});
         // path 可能是相对路径，也可能是已拼好的绝对地址（searchUrl 会被 drpy
         // 用 urljoin(host, ...) 预拼一次），这里避免重复拼接。
         var url = /^https?:\/\//i.test(path) ? path : (rule.host + path);
