@@ -2,7 +2,7 @@
 @header({
   类型: '影视',
   title: '艾莫图书馆动画',
-  version: '1.2.0',
+  version: '1.2.1',
   lang: 'ds',
   searchable: 1,
   filterable: 0,
@@ -13,7 +13,7 @@
 var rule = {
   类型: '影视',
   title: '艾莫图书馆动画',
-  version: '1.2.0',
+  version: '1.2.1',
   host: 'https://elmolibrary.com',
   url: '/api',
   searchable: 1,
@@ -119,8 +119,12 @@ var rule = {
     }
 
     var out = head;
-    if (seq) out += ' #' + seq;
+    // 剧集项用 标题$地址、多项用 # 分隔，标题里出现 # 或 $ 会把剧集截断成空地址。
+    // 这里用「·」代替 #，既保留分段信息又不破坏分隔符。
+    if (seq) out += ' · ' + seq;
     if (dur) out += ' (' + dur + ')';
+    // 兜底：清掉任何残留的 # 和 $
+    out = out.replace(/[#$]/g, '');
     return out;
   },
 
