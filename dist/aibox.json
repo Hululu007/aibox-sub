@@ -722,9 +722,9 @@
         "displayName": "艾莫图书馆动画",
         "sort": 44,
         "enabled": true,
-        "sha256": "d2e1146993da0d98a48b81fded88c03f1d3f9b054c0584736d95cfb0b16fa802",
-        "size": 28843,
-        "version": "1.1.0",
+        "sha256": "077923a4d5eec0e3e09c6102448f28d7b0909316582634d3fdac1164d23d338a",
+        "size": 30550,
+        "version": "1.2.0",
         "updatedAt": ""
       }
     },

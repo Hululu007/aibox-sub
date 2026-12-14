@@ -2,7 +2,7 @@
 @header({
   类型: '影视',
   title: '艾莫图书馆动画',
-  version: '1.1.0',
+  version: '1.2.0',
   lang: 'ds',
   searchable: 1,
   filterable: 0,
@@ -13,7 +13,7 @@
 var rule = {
   类型: '影视',
   title: '艾莫图书馆动画',
-  version: '1.1.0',
+  version: '1.2.0',
   host: 'https://elmolibrary.com',
   url: '/api',
   searchable: 1,
@@ -86,6 +86,42 @@ var rule = {
       }
     }
     return '';
+  },
+
+  // 剧集标题：从视频编码里还原章号
+  //   TIME_Chapter_00_01        -> 序章 #01
+  //   TIME_Chapter_01_01_Female -> 第1章 双摆推演 #01
+  //   TIME_Chapter_10_01_2      -> 第10章 远日点 #01_2
+  //   TIME_ChapterActivity_03_Bolidao_01 -> 第3章 驻行者 #01
+  _epTitle: function (v) {
+    var code = String(v[0] || '');
+    var name = String(v[4] || '');
+    var seq = String(v[6] || '');
+    var dur = rule._dur(v[3]);
+
+    // 抓章号：TIME_Chapter_00_01 里的 00；活动关卡 TIME_ChapterActivity_03_xxx_01 里的 03
+    var chNo = null;
+    var m1 = code.match(/^TIME_Chapter_(\d+)_/);
+    var m2 = code.match(/^TIME_ChapterActivity_(\d+)_/);
+    if (m1) chNo = parseInt(m1[1], 10);
+    else if (m2) chNo = parseInt(m2[1], 10);
+
+    var head;
+    if (chNo === 0) {
+      // 第 0 章统一叫「序章」
+      head = '序章';
+    } else if (chNo !== null && !isNaN(chNo)) {
+      // 其余章节带上「第 N 章」，名字为空时只留章号
+      head = name ? ('第' + chNo + '章 ' + name) : ('第' + chNo + '章');
+    } else {
+      // 没有章号的（理论上不该出现），退回原名
+      head = name || code;
+    }
+
+    var out = head;
+    if (seq) out += ' #' + seq;
+    if (dur) out += ' (' + dur + ')';
+    return out;
   },
 
   // 时长格式化
@@ -233,7 +269,13 @@ var rule = {
       var eps = [];
       for (var i = 0; i < vols.length; i++) {
         var v = vols[i];
-        var label = '#' + v[6] + ' ' + (v[4] || '') + ' (' + rule._dur(v[3]) + ')';
+        // 章节标题：站点把章号编在视频文件名里（TIME_Chapter_00_01 = 第00章第01段）。
+        // v[4] 是章节名，v[6] 是段序号。
+        // 例：双摆推演组里同时有「序章」(ch00) 和「双摆推演」(ch01)，
+        // 用章号区分才能看出这是两章，而不是同一个「序章」重复 5 次。
+        //   TIME_Chapter_00_01 -> 序章 #01
+        //   TIME_Chapter_01_01 -> 第1章 双摆推演 #01
+        var label = rule._epTitle(v);
         eps.push(label + '$' + v[2]);
       }
       var total = 0;
