@@ -1,0 +1,797 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aibox.local/schemas/plugin-ui-v1.json",
+  "title": "AIBOX native plugin UI document",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "revision",
+    "root"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "revision": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "number"
+        }
+      ]
+    },
+    "surfaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "root": {
+      "$ref": "#/$defs/node"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "componentName": {
+      "enum": [
+        "screen",
+        "scroll",
+        "section",
+        "row",
+        "column",
+        "wrap",
+        "spacer",
+        "divider",
+        "text",
+        "richText",
+        "adaptiveGrid",
+        "avatar",
+        "imageCard",
+        "icon",
+        "image",
+        "badge",
+        "card",
+        "contentCollection",
+        "contentCard",
+        "contentTile",
+        "musicTile",
+        "musicCollection",
+        "listTile",
+        "statRow",
+        "button",
+        "iconButton",
+        "chipGroup",
+        "segmented",
+        "textField",
+        "switch",
+        "progress",
+        "loadingState",
+        "emptyState",
+        "errorState",
+        "tabs",
+        "sourcePicker",
+        "notice",
+        "episodeGrid",
+        "component"
+      ]
+    },
+    "event": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "payload": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "sharedComponentProps": {
+      "type": "object",
+      "required": ["library", "component"],
+      "properties": {
+        "library": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "maxLength": 128
+        },
+        "component": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$"
+        },
+        "props": {"type": "object"},
+        "events": {
+          "type": "object",
+          "propertyNames": {"pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$"},
+          "additionalProperties": {
+            "allOf": [
+              {"$ref": "#/$defs/event"},
+              {"maxLength": 160, "pattern": "\\S", "properties": {"name": {"pattern": "\\S"}}}
+            ]
+          }
+        },
+        "flex": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": false
+    },
+    "option": {
+      "type": "object",
+      "required": [
+        "value",
+        "label"
+      ],
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "musicMetadata": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "artists": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "album": {
+          "type": "string"
+        },
+        "coverUrl": {
+          "type": "string"
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "musicItem": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/musicMetadata"
+        }
+      ],
+      "required": [
+        "key",
+        "title"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 512
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "musicTileProps": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/musicMetadata"
+        }
+      ],
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "onTap": {
+          "$ref": "#/$defs/event"
+        },
+        "flex": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "musicCollectionProps": {
+      "type": "object",
+      "required": [
+        "items"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "$ref": "#/$defs/musicItem"
+          }
+        },
+        "layout": {
+          "enum": [
+            "grid",
+            "list",
+            "rail"
+          ]
+        },
+        "minItemWidth": {
+          "type": "number",
+          "minimum": 44,
+          "maximum": 1200
+        },
+        "maxColumns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "gap": {
+          "$ref": "#/$defs/spacing"
+        },
+        "flex": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "onTap": {
+          "$ref": "#/$defs/event"
+        },
+        "onItemTap": {
+          "$ref": "#/$defs/event"
+        }
+      },
+      "additionalProperties": false
+    },
+    "props": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "trailing": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "hint": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "tooltip": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "src": {
+          "type": "string"
+        },
+        "textStyle": {
+          "enum": [
+            "titleLarge",
+            "titleMedium",
+            "titleSmall",
+            "bodyLarge",
+            "bodyMedium",
+            "bodySmall",
+            "labelLarge",
+            "labelMedium",
+            "labelSmall"
+          ]
+        },
+        "color": {
+          "enum": [
+            "primary",
+            "secondary",
+            "tertiary",
+            "surface",
+            "onSurface",
+            "onSurfaceVariant",
+            "error",
+            "success"
+          ]
+        },
+        "padding": {
+          "$ref": "#/$defs/spacing"
+        },
+        "gap": {
+          "$ref": "#/$defs/spacing"
+        },
+        "spacing": {
+          "$ref": "#/$defs/spacing"
+        },
+        "size": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/spacing"
+            },
+            {
+              "type": "number",
+              "minimum": 0
+            }
+          ]
+        },
+        "radius": {
+          "enum": [
+            "none",
+            "sm",
+            "md",
+            "lg",
+            "card",
+            "pill"
+          ]
+        },
+        "variant": {
+          "enum": [
+            "primary",
+            "filled",
+            "secondary",
+            "tonal",
+            "outlined",
+            "text",
+            "danger"
+          ]
+        },
+        "layout": {
+          "enum": [
+            "grid",
+            "list",
+            "rail",
+            "wrap",
+            "scroll"
+          ]
+        },
+        "alignment": {
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "spaceBetween",
+            "spaceAround",
+            "spaceEvenly"
+          ]
+        },
+        "crossAlignment": {
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ]
+        },
+        "align": {
+          "enum": [
+            "start",
+            "center",
+            "end"
+          ]
+        },
+        "mainAxisSize": {
+          "enum": [
+            "min",
+            "max"
+          ]
+        },
+        "aspectRatio": {
+          "oneOf": [
+            {
+              "enum": [
+                "poster",
+                "square",
+                "wide"
+              ]
+            },
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          ]
+        },
+        "emphasis": {
+          "enum": [
+            "medium",
+            "strong"
+          ]
+        },
+        "maxLines": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "flex": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "value": {},
+        "showChevron": {
+          "type": "boolean"
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object"
+          }
+        },
+        "options": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "$ref": "#/$defs/option"
+          }
+        },
+        "content": {
+          "type": "object"
+        },
+        "onTap": {
+          "$ref": "#/$defs/event"
+        },
+        "onItemTap": {
+          "$ref": "#/$defs/event"
+        },
+        "onChanged": {
+          "$ref": "#/$defs/event"
+        },
+        "onSubmitted": {
+          "$ref": "#/$defs/event"
+        },
+        "submitLabel": {
+          "type": "string"
+        },
+        "minLines": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "clearable": {
+          "type": "boolean"
+        },
+        "obscureText": {
+          "type": "boolean"
+        },
+        "keyboardType": {
+          "enum": [
+            "text",
+            "multiline",
+            "number",
+            "email",
+            "url"
+          ]
+        },
+        "fit": {
+          "enum": [
+            "cover",
+            "contain"
+          ]
+        },
+        "preview": {
+          "type": "boolean"
+        },
+        "shape": {
+          "enum": [
+            "circle",
+            "rounded",
+            "square"
+          ]
+        },
+        "textPosition": {
+          "enum": [
+            "top",
+            "bottom"
+          ]
+        },
+        "blur": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 25
+        },
+        "minItemWidth": {
+          "type": "number",
+          "minimum": 44,
+          "maximum": 1200
+        },
+        "maxColumns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "spans": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "required": [
+              "text"
+            ],
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "color": {
+                "$ref": "#/$defs/props/properties/color"
+              },
+              "bold": {
+                "type": "boolean"
+              },
+              "italic": {
+                "type": "boolean"
+              },
+              "underline": {
+                "type": "boolean"
+              },
+              "strikeThrough": {
+                "type": "boolean"
+              },
+              "onTap": {
+                "$ref": "#/$defs/event"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "onRetry": {
+          "$ref": "#/$defs/event"
+        },
+        "tone": {
+          "enum": [
+            "info",
+            "success",
+            "warning",
+            "error"
+          ]
+        },
+        "episodes": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "required": [
+              "key",
+              "label"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 200
+              }
+            }
+          }
+        },
+        "actions": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "onTap"
+            ],
+            "properties": {
+              "icon": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "onTap": {
+                "$ref": "#/$defs/event"
+              }
+            }
+          }
+        },
+        "onAction": {
+          "$ref": "#/$defs/event"
+        }
+      },
+      "additionalProperties": true
+    },
+    "spacing": {
+      "enum": [
+        "none",
+        "xs",
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ]
+    },
+    "node": {
+      "type": "object",
+      "required": [
+        "type",
+        "key"
+      ],
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/componentName"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "props": {
+          "$ref": "#/$defs/props"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        },
+        "slots": {
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": {"pattern": "^[A-Za-z_][A-Za-z0-9_-]{0,127}$"},
+          "additionalProperties": {"$ref": "#/$defs/node"}
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {"type": {"const": "component"}},
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["props"],
+            "properties": {
+              "props": {"$ref": "#/$defs/sharedComponentProps"},
+              "children": {"maxItems": 1}
+            }
+          },
+          "else": {
+            "not": {"required": ["slots"]}
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "musicTile"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "props"
+            ],
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/musicTileProps"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "musicCollection"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "props"
+            ],
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/musicCollectionProps"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "avatar"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "properties": {
+                  "size": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "richText"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "props"
+            ],
+            "properties": {
+              "props": {
+                "required": [
+                  "spans"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "textField"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "properties": {
+                  "maxLines": {
+                    "maximum": 100
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

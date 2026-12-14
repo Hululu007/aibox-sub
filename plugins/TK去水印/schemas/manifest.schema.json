@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aibox.local/schemas/plugin-manifest-v2.json",
+  "title": "AIBOX native-js plugin manifest",
+  "type": "object",
+  "required": [
+    "manifestVersion",
+    "apiVersion",
+    "runtime",
+    "id",
+    "name",
+    "entry",
+    "surfaces"
+  ],
+  "properties": {
+    "manifestVersion": {
+      "const": 2
+    },
+    "apiVersion": {
+      "const": 2
+    },
+    "runtime": {
+      "const": "native-js"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "pattern": "^[a-zA-Z0-9._-]+$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "type": {
+      "enum": ["page", "card"]
+    },
+    "entry": {
+      "$ref": "#/$defs/relativePath"
+    },
+    "placements": {
+      "$ref": "#/$defs/placements"
+    },
+    "icon": {
+      "$ref": "#/$defs/relativePath"
+    },
+    "iconName": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "category": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "author": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "homepage": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "permissions": {
+      "type": "object",
+      "properties": {
+        "required": {
+          "$ref": "#/$defs/permissionScopes"
+        },
+        "optional": {
+          "$ref": "#/$defs/permissionScopes"
+        }
+      },
+      "additionalProperties": false
+    },
+    "allowedHosts": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 256,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 253,
+        "pattern": "^(\\*\\.)?[a-zA-Z0-9.-]+$"
+      }
+    },
+    "minHostVersion": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "componentDependencies": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)+$",
+        "maxLength": 128
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "\\S",
+        "maxLength": 160
+      }
+    },
+    "card": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 2048
+        },
+        "refreshInterval": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "surfaces": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "$ref": "#/$defs/surface"
+      }
+    },
+    "routes": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 100,
+      "items": {
+        "$ref": "#/$defs/route"
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^(?![\\\\/])(?!.*(?:^|[\\\\/])\\.\\.(?:[\\\\/]|$))(?!.*:).+$"
+    },
+    "placements": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": ["home", "nav", "toolbox", "source"]
+      }
+    },
+    "permissionScopes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "history.read",
+          "history.delete",
+          "history.clear",
+          "favorites.read",
+          "favorites.add",
+          "favorites.delete",
+          "favorites.clear",
+          "downloads.read",
+          "downloads.control",
+          "downloads.create",
+          "downloads.delete",
+          "downloads.clear",
+          "sources.read",
+          "media.pick",
+          "network.fetch",
+          "network.credentials",
+          "storage",
+          "navigate",
+          "viewer.open",
+          "viewer.sniff",
+          "viewer.bt",
+          "downloads.bt",
+          "downloads.export",
+          "files.pick",
+          "files.read",
+          "files.path",
+          "engine.proxy"
+        ]
+      }
+    },
+    "surface": {
+      "type": "object",
+      "required": ["id", "kind", "title"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9._-]+$"
+        },
+        "kind": {
+          "enum": ["home", "page", "card"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "icon": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "entry": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "placements": {
+          "$ref": "#/$defs/placements"
+        }
+      },
+      "additionalProperties": false
+    },
+    "route": {
+      "type": "object",
+      "required": ["id", "title"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "not": {"const": "root"},
+          "pattern": "^[a-zA-Z0-9._-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "icon": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "surfaceIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[a-zA-Z0-9._-]+$"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
