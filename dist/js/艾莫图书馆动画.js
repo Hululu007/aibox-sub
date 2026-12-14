@@ -2,7 +2,7 @@
 @header({
   类型: '影视',
   title: '艾莫图书馆动画',
-  version: '1.3.0',
+  version: '1.3.1',
   lang: 'ds',
   searchable: 1,
   filterable: 0,
@@ -13,7 +13,7 @@
 var rule = {
   类型: '影视',
   title: '艾莫图书馆动画',
-  version: '1.3.0',
+  version: '1.3.1',
   host: 'https://elmolibrary.com',
   url: '/api',
   searchable: 1,
@@ -52,40 +52,47 @@ var rule = {
   //   抽卡 gacha/*         0/6  ← 站点没给这些视频配字幕
   //   休息室 lounge/*      0/6  ← 同上
   // 所以必须真实探测，不能无条件塞 subt，否则播放器拿到 404 会报错。
-  _subUrl: async function (videoUrl) {
-    var u = String(videoUrl || '').trim();
-    if (!u) return '';
+  _subUrls: async function (videoUrl) {
+    var u = String(videoUrl || "").trim();
+    if (!u) return [];
     // 只有 g2 目录有配套字幕
     var m = u.match(/^(https?:\/\/[^\/]+)?\/?(video\/g2\/(.+)\.mp4)(\?.*)?$/i);
-    if (!m) return '';
-    // 抽卡/休息室类视频站点不提供字幕，直接跳过，省一次请求
-    if (/\/gacha\/|\/lounge\//i.test(m[2])) return '';
+    if (!m) return [];
+    // 抽卡/休息室类视频站点不提供字幕，直接跳过，省请求
+    if (/\/gacha\/|\/lounge\//i.test(m[2])) return [];
     var origin = m[1] || rule.host;
-    var base = origin + '/video/g2/sub/' + m[3];
-    // 少前2 是日语配音，ja 优先；缺失再试 en / ko
-    var langs = ['ja', 'en', 'ko'];
-    for (var i = 0; i < langs.length; i++) {
-      var candidate = base + '.' + langs[i] + '.vtt';
+    var base = origin + "/video/g2/sub/" + m[3];
+
+    // 站点字幕语言：实测 zh / ja / en / ko 均 200，cn 是 404。
+    // 中文轨用的是 zh（不是 cn），放第一位，中文用户优先拿到中文。
+    var LANGS = [
+      { code: "zh", name: "中文" },
+      { code: "ja", name: "日文" },
+      { code: "en", name: "英文" },
+      { code: "ko", name: "韩文" }
+    ];
+    var out = [];
+    for (var i = 0; i < LANGS.length; i++) {
+      var url = base + "." + LANGS[i].code + ".vtt";
       try {
-        var probe = await request(candidate, {
-          method: 'HEAD',
-          headers: { 'User-Agent': rule.headers['User-Agent'] },
+        var probe = await request(url, {
+          method: "HEAD",
+          headers: { "User-Agent": rule.headers["User-Agent"] },
           timeout: 8000
         });
-        // 引擎对 HEAD 可能返回字符串或对象，统一判 200
         var ok = false;
-        if (typeof probe === 'string') {
-          // 部分实现返回空串表示失败
-          ok = probe.length >= 0;
-        } else if (probe && typeof probe === 'object') {
+        if (typeof probe === "string") ok = true;
+        else if (probe && typeof probe === "object") {
           ok = !probe.status || Number(probe.status) === 200;
         }
-        if (ok) return candidate;
-      } catch (e) {
-        // 该语言没有，继续试下一个
+        if (ok) {
+          out.push({ name: LANGS[i].name, lang: LANGS[i].code, url: url });
+        }
+      } catch (e2) {
+        // 该语言没有，跳过
       }
     }
-    return '';
+    return out;
   },
 
   // 剧集标题：从视频编码里还原章号
@@ -299,8 +306,12 @@ var rule = {
     };
     // 外挂字幕：站点把字幕放在 video/g2/sub/<同名>.<lang>.vtt
     // 实测只有剧情类有（约 83%），抽卡/休息室没有，所以 _subUrl 会先探测再返回。
-    var sub = await rule._subUrl(u);
-    if (sub) out.subt = sub;
+    var subs = await rule._subUrls(u);
+    if (subs.length) {
+      // 0.1.61 起播放器支持「挂上源提供的全部字幕，可在字幕轨里切换」，
+      // 因此这里给出数组而不是单值。每项含 name/lang/url，便于字幕轨显示语言名。
+      out.subt = subs;
+    }
     return out;
   },
 
