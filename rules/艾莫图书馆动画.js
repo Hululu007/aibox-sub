@@ -2,7 +2,7 @@
 @header({
   类型: '影视',
   title: '艾莫图书馆动画',
-  version: '1.2.1',
+  version: '1.3.0',
   lang: 'ds',
   searchable: 1,
   filterable: 0,
@@ -13,7 +13,7 @@
 var rule = {
   类型: '影视',
   title: '艾莫图书馆动画',
-  version: '1.2.1',
+  version: '1.3.0',
   host: 'https://elmolibrary.com',
   url: '/api',
   searchable: 1,
@@ -93,48 +93,94 @@ var rule = {
   //   TIME_Chapter_01_01_Female -> 第1章 双摆推演 #01
   //   TIME_Chapter_10_01_2      -> 第10章 远日点 #01_2
   //   TIME_ChapterActivity_03_Bolidao_01 -> 第3章 驻行者 #01
-  _epTitle: function (v) {
-    var code = String(v[0] || '');
-    var name = String(v[4] || '');
-    var seq = String(v[6] || '');
-    var dur = rule._dur(v[3]);
+  // 把 _STORY 按章号拆成独立章节条目。
+  // 视频编码规则：TIME_Chapter_<章号>_<段号>[_变体]
+  //   双摆推演组 = ch00（序章，5 段）+ ch01（第1章 双摆推演，5 段）
+  //   第二信号组 = ch02 一个章
+  // 章号 0 显示为「序章」，其余显示为「第N章 章节名」。
+  _storyChapters: function () {
+    if (rule._chCache) return rule._chCache;
+    var result = [];
+    for (var i = 0; i < rule._STORY.length; i++) {
+      var g = rule._STORY[i];
+      var gid = String(g[0]);
+      var gname = String(g[1]);
+      var vols = g[2] || [];
+      if (!vols.length) continue;
 
-    // 抓章号：TIME_Chapter_00_01 里的 00；活动关卡 TIME_ChapterActivity_03_xxx_01 里的 03
-    var chNo = null;
-    var m1 = code.match(/^TIME_Chapter_(\d+)_/);
-    var m2 = code.match(/^TIME_ChapterActivity_(\d+)_/);
-    if (m1) chNo = parseInt(m1[1], 10);
-    else if (m2) chNo = parseInt(m2[1], 10);
+      // 按章号分组，保持原始出现顺序
+      var order = [];
+      var map = {};
+      for (var v = 0; v < vols.length; v++) {
+        var item = vols[v];
+        var chNo = rule._chOf(item[0]);
+        var key = (chNo === null) ? ("_x" + v) : String(chNo);
+        if (!map[key]) {
+          map[key] = { gid: gid, gname: gname, chNo: chNo, eps: [] };
+          order.push(key);
+        }
+        map[key].eps.push(item);
+      }
 
-    var head;
-    if (chNo === 0) {
-      // 第 0 章统一叫「序章」
-      head = '序章';
-    } else if (chNo !== null && !isNaN(chNo)) {
-      // 其余章节带上「第 N 章」，名字为空时只留章号
-      head = name ? ('第' + chNo + '章 ' + name) : ('第' + chNo + '章');
-    } else {
-      // 没有章号的（理论上不该出现），退回原名
-      head = name || code;
+      for (var k = 0; k < order.length; k++) {
+        var ch = map[order[k]];
+        var chapName = String(ch.eps[0][4] || gname);
+        var key = ch.chNo;
+        if (key === 0) {
+          // 主线第 0 章统一叫「序章」
+          ch.title = "序章";
+        } else if (typeof key === "string") {
+          // 活动关卡：编号对主线没有意义，直接用章节名 + 上下篇
+          // gname 里已带「·上篇 / ·下篇」，用它区分同名的两篇
+          ch.title = gname || chapName;
+        } else if (key !== null) {
+          ch.title = "第" + key + "章 " + chapName;
+        } else {
+          ch.title = chapName;
+        }
+        result.push(ch);
+      }
     }
+    rule._chCache = result;
+    return result;
+  },
 
-    var out = head;
-    // 剧集项用 标题$地址、多项用 # 分隔，标题里出现 # 或 $ 会把剧集截断成空地址。
-    // 这里用「·」代替 #，既保留分段信息又不破坏分隔符。
-    if (seq) out += ' · ' + seq;
-    if (dur) out += ' (' + dur + ')';
-    // 兜底：清掉任何残留的 # 和 $
-    out = out.replace(/[#$]/g, '');
+  // 从视频编码取章键。
+  //   TIME_Chapter_00_01              -> 0        （主线第 0 章）
+  //   TIME_Chapter_01_01_Female       -> 1        （主线第 1 章）
+  //   TIME_ChapterActivity_03_Bolidao_01 -> "act03-Bolidao"（活动关卡）
+  // 活动关卡若只用数字 3，会和主线「第3章」以及其它活动关卡撞车
+  // （驻行者上/下篇都是 Activity_03，只靠数字无法区分），所以带上关卡标识。
+  _chOf: function (code) {
+    var s = String(code || "");
+    var mAct = s.match(/^TIME_ChapterActivity_(\d+)_([A-Za-z]+)_/);
+    if (mAct) return "act" + mAct[1] + "-" + mAct[2];
+    var m = s.match(/^TIME_Chapter_(\d+)_/);
+    if (m) return parseInt(m[1], 10);
+    return null;
+  },
+
+  // 剧集标题：恢复简洁格式（章号信息已移到列表条目上）
+  //   序章 第1段 -> ·01 (1:11)
+  // 剧集项用 标题$地址、多项用 # 分隔，标题里不能出现 # 和 $。
+  _epTitle: function (v) {
+    var seq = String(v[6] || "");
+    var dur = rule._dur(v[3]);
+    var out = seq ? ("·" + seq) : String(v[4] || "");
+    if (dur) out += " (" + dur + ")";
+    out = out.replace(/[#$]/g, "");
     return out;
   },
 
   // 时长格式化
   _dur: function (sec) {
     var n = Number(sec) || 0;
-    if (n <= 0) return '';
+    if (n <= 0) return "";
     var m = Math.floor(n / 60);
-    var s = Math.round(n % 60);
-    return m + ':' + (s < 10 ? '0' + s : s);
+    var s = Math.round(n - m * 60);
+    // 四舍五入后可能到 60（如 179.8 -> 2 分 60 秒），进位成 3:00
+    if (s >= 60) { s -= 60; m += 1; }
+    return m + ":" + (s < 10 ? "0" + s : s);
   },
 
   // 一级
@@ -143,23 +189,23 @@ var rule = {
     var out = [];
 
     if (t === 'story') {
-      // 剧情过场：每章节一个条目
-      for (var i = 0; i < rule._STORY.length; i++) {
-        var g = rule._STORY[i];   // [bid, 书名, [卷...]]
-        var vols = g[2] || [];
-        if (!vols.length) continue;
+      // 按「章」拆成独立条目：站点把多章混在同一组里
+      // （双摆推演组 = 序章 5 段 + 第1章 双摆推演 5 段），
+      // 直接按组出条目会变成「双摆推演 10 段」，看不出里面是两章。
+      var chapters = rule._storyChapters();
+      for (var i = 0; i < chapters.length; i++) {
+        var ch = chapters[i];
         var total = 0;
-        for (var v = 0; v < vols.length; v++) total += Number(vols[v][3]) || 0;
+        for (var v = 0; v < ch.eps.length; v++) total += Number(ch.eps[v][3]) || 0;
         out.push({
-          vod_id: 'st_' + i,
-          vod_name: String(g[1]),
-          vod_pic: rule._img(vols[0][1]),
-          vod_remarks: vols.length + ' 段 · ' + rule._dur(total)
+          vod_id: 'sc_' + ch.gid + '_' + ch.chNo,
+          vod_name: ch.title,
+          vod_pic: rule._img(ch.eps[0][1]),
+          vod_remarks: ch.eps.length + ' 段 · ' + rule._dur(total)
         });
       }
       return out;
     }
-
     if (t === 'gacha') {
       for (var j = 0; j < rule._GACHA.length; j++) {
         var a = rule._GACHA[j];
@@ -265,36 +311,34 @@ var rule = {
     var EMPTY = { vod_id: id, vod_name: '未知', vod_pic: '', vod_remarks: '', vod_content: '', vod_play_from: '动画', vod_play_url: '' };
 
     // 剧情过场
-    var ms = id.match(/^st_(\d+)$/);
+    // 剧情过场（按章拆分的条目：sc_<gid>_<chNo>）
+    var ms = id.match(/^sc_(g2-main-\d+)_(\d+)$/);
     if (ms) {
-      var g = rule._STORY[parseInt(ms[1], 10)];
-      if (!g) return EMPTY;
-      var vols = g[2] || [];
+      var gid = ms[1];
+      var chNo = parseInt(ms[2], 10);
+      var all = rule._storyChapters();
+      var ch = null;
+      for (var ci = 0; ci < all.length; ci++) {
+        if (all[ci].gid === gid && all[ci].chNo === chNo) { ch = all[ci]; break; }
+      }
+      if (!ch) return EMPTY;
       var eps = [];
-      for (var i = 0; i < vols.length; i++) {
-        var v = vols[i];
-        // 章节标题：站点把章号编在视频文件名里（TIME_Chapter_00_01 = 第00章第01段）。
-        // v[4] 是章节名，v[6] 是段序号。
-        // 例：双摆推演组里同时有「序章」(ch00) 和「双摆推演」(ch01)，
-        // 用章号区分才能看出这是两章，而不是同一个「序章」重复 5 次。
-        //   TIME_Chapter_00_01 -> 序章 #01
-        //   TIME_Chapter_01_01 -> 第1章 双摆推演 #01
-        var label = rule._epTitle(v);
-        eps.push(label + '$' + v[2]);
+      for (var i = 0; i < ch.eps.length; i++) {
+        var v = ch.eps[i];
+        eps.push(rule._epTitle(v) + "$" + v[2]);
       }
       var total = 0;
-      for (var x = 0; x < vols.length; x++) total += Number(vols[x][3]) || 0;
+      for (var x = 0; x < ch.eps.length; x++) total += Number(ch.eps[x][3]) || 0;
       return {
         vod_id: id,
-        vod_name: String(g[1]),
-        vod_pic: rule._img(vols[0][1]),
-        vod_remarks: vols.length + ' 段 · ' + rule._dur(total),
-        vod_content: g[0] + '\n共 ' + vols.length + ' 段过场动画，总时长 ' + rule._dur(total),
-        vod_play_from: '动画',
-        vod_play_url: eps.join('#')
+        vod_name: ch.title,
+        vod_pic: rule._img(ch.eps[0][1]),
+        vod_remarks: ch.eps.length + " 段 · " + rule._dur(total),
+        vod_content: gid + "\n" + ch.title + "\n共 " + ch.eps.length + " 段过场动画，总时长 " + rule._dur(total),
+        vod_play_from: "动画",
+        vod_play_url: eps.join("#")
       };
     }
-
     // 抽卡入队
     var mg = id.match(/^ga_(\d+)$/);
     if (mg) {
