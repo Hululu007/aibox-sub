@@ -786,9 +786,9 @@
         "displayName": "轻之国度",
         "sort": 48,
         "enabled": true,
-        "sha256": "c29c8b514cd47b4f759d1dacb1625506f892ee5595cb6d5bf1019e6495cebcb9",
-        "size": 29507,
-        "version": "1.1.0",
+        "sha256": "bbc9e5b4cd8ac796a36307d90766be3f50987aa099d449c4cba5f61207439bca",
+        "size": 31141,
+        "version": "1.2.0",
         "updatedAt": ""
       }
     },

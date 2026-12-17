@@ -5,7 +5,7 @@
         setup: {
           version: 2,
           title: '轻之国度 账号',
-          description: '填写 uid 与 security_key 后可阅读账号权限内的作品；不填只能看公开章节。',
+          description: '可点「网页登录」在站内登录，或手动填写 UID / Security Key；不填只能看公开章节。',
           required: false,
           trigger: 'manual',
           registerUrl: 'https://www.lightnovel.fun/cn/me',
@@ -45,6 +45,14 @@
               description: '支持原始值或 URL 编码值（%3A 会自动还原）。'
             },
             {
+              key: 'cookie',
+              type: 'cookie',
+              label: '登录 Cookie',
+              section: 'account',
+              fullWidth: true,
+              description: '网页登录后自动回填 lk_security_key 与 lk_uid；也可手动粘贴整段 Cookie。'
+            },
+            {
               key: 'useAdminPreview',
               type: 'switch',
               label: '显示完整目录',
@@ -52,7 +60,17 @@
               default: false,
               description: '按账号权限请求完整目录；无权限时自动回退。'
             }
-          ]
+          ],
+          webLogin: {
+            label: '网页登录',
+            url: 'https://www.lightnovel.fun/',
+            allowedHosts: ['www.lightnovel.fun', 'lightnovel.fun'],
+            cookieDomains: ['www.lightnovel.fun', 'lightnovel.fun'],
+            cookieNames: ['lk_security_key', 'lk_uid'],
+            requiredCookies: ['lk_security_key'],
+            successUrlPatterns: ['/cn/me'],
+            resultKey: 'cookie'
+          }
         }
       }
     },
@@ -62,7 +80,7 @@
   lang: 'ds',
   '类型': '小说',
   title: '轻之国度',
-  version: '1.1.0'
+  version: '1.2.0'
 })
 */
 
@@ -90,7 +108,7 @@
 var rule = {
   类型: '小说',
   title: '轻之国度',
-  version: '1.1.0',
+  version: '1.2.0',
   // host 必须是真正承载接口的域名：drpy 会用 urljoin(host, homeUrl/searchUrl/detailUrl)
   // 预拼这些地址，若写成 www 而请求走 api 就会拼出错误路径。
   //
@@ -138,7 +156,7 @@ var rule = {
             setup: {
                 version: 2,
                 title: '轻之国度 账号',
-                description: '填写 uid 与 security_key 后可阅读账号权限内的作品；不填只能看公开章节。',
+                description: '可点「网页登录」在站内登录，或手动填写 UID / Security Key；不填只能看公开章节。',
                 required: false,
                 trigger: 'manual',
                 registerUrl: 'https://www.lightnovel.fun/cn/me',
@@ -167,6 +185,14 @@ var rule = {
                         placeholder: '粘贴 lk_security_key 的值',
                         description: '支持原始值或 URL 编码值（%3A 会自动还原）。'
                     },
+                    {
+                        key: 'cookie',
+                        type: 'cookie',
+                        label: '登录 Cookie',
+                        section: 'account',
+                        fullWidth: true,
+                        description: '网页登录后自动回填 lk_security_key 与 lk_uid；也可手动粘贴整段 Cookie。'
+                    },
 
                     {
                         key: 'useAdminPreview',
@@ -177,10 +203,20 @@ var rule = {
                         description: '按账号权限请求完整目录；无权限时自动回退。'
                     }
                 ],
-                // 该站登录态保存在 App 本地 lk_auth_session_v1.json，并经
-                // /api/bff/auth-session-v1 下发，不写任何 Cookie；因此这里不声明
-                // webLogin，避免客户端一直提示「尚未取得 Cookie」。
-                // 需要凭证时请在 UID / Security Key 两个输入框直接填写。
+                // 网页登录：站点登录弹窗成功后会把 lk_security_key / lk_uid
+                // 写入 localStorage，并在初始化时同步回 document.cookie
+                // （见站点 _nuxt 的 _usv3eqD.js）。所以这里用 WebView 登录后
+                // 回收这两个 Cookie 即可。
+                webLogin: {
+                    label: '网页登录',
+                    url: 'https://www.lightnovel.fun/',
+                    allowedHosts: ['www.lightnovel.fun', 'lightnovel.fun'],
+                    cookieDomains: ['www.lightnovel.fun', 'lightnovel.fun'],
+                    cookieNames: ['lk_security_key', 'lk_uid'],
+                    requiredCookies: ['lk_security_key'],
+                    successUrlPatterns: ['/cn/me'],
+                    resultKey: 'cookie'
+                }
             }
         }
     },
